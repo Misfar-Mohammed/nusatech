@@ -16,7 +16,13 @@ export async function validateCouponAction(code: string, subtotalIdr: number) {
     .eq("is_active", true)
     .maybeSingle();
 
-  if (error || !coupon) {
+  if (error) {
+    return {
+      ok: false as const,
+      error: "Coupons aren't set up in the database yet. Run 0003_fix_grants_and_all.sql in Supabase.",
+    };
+  }
+  if (!coupon) {
     return { ok: false as const, error: "Invalid or inactive coupon code." };
   }
   if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) {

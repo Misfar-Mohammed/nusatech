@@ -20,11 +20,11 @@ export default async function AdminPage() {
   if (profile?.role !== "admin") redirect("/");
 
   const [
-    { data: orders },
-    { data: products },
+    { data: orders, error: ordersErr },
+    { data: products, error: productsErr },
     { data: studentReqs },
     { data: bulkReqs },
-    { data: coupons },
+    { data: coupons, error: couponsErr },
     { data: returns },
     { data: tradeIns },
     { data: supportMsgs },
@@ -43,18 +43,35 @@ export default async function AdminPage() {
     supabase.from("order_items").select("product_name, quantity, line_total_idr"),
   ]);
 
+  const dbWarning =
+    ordersErr || productsErr || couponsErr
+      ? "Some Supabase tables or permissions are missing. Run supabase/migrations/0003_fix_grants_and_all.sql in Supabase SQL Editor to enable all features."
+      : null;
+
   return (
-    <AdminDashboardClient
-      initialOrders={(orders as Order[]) ?? []}
-      initialProducts={(products as Product[]) ?? []}
-      studentRequests={studentReqs ?? []}
-      bulkRequests={bulkReqs ?? []}
-      coupons={(coupons as Coupon[]) ?? []}
-      returnRequests={returns ?? []}
-      tradeInRequests={tradeIns ?? []}
-      supportMessages={supportMsgs ?? []}
-      activityLogs={logs ?? []}
-      orderItemsSummary={orderItems ?? []}
-    />
+    <div>
+      {dbWarning && (
+        <div
+          role="alert"
+          className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8"
+        >
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-950">
+            {dbWarning}
+          </div>
+        </div>
+      )}
+      <AdminDashboardClient
+        initialOrders={(orders as Order[]) ?? []}
+        initialProducts={(products as Product[]) ?? []}
+        studentRequests={studentReqs ?? []}
+        bulkRequests={bulkReqs ?? []}
+        coupons={(coupons as Coupon[]) ?? []}
+        returnRequests={returns ?? []}
+        tradeInRequests={tradeIns ?? []}
+        supportMessages={supportMsgs ?? []}
+        activityLogs={logs ?? []}
+        orderItemsSummary={orderItems ?? []}
+      />
+    </div>
   );
 }

@@ -31,14 +31,18 @@ async function logActivity(
   targetId: string,
   details: Record<string, unknown> = {}
 ) {
-  await supabase.from("admin_activity_logs").insert({
-    admin_id: adminId,
-    admin_email: adminEmail,
-    action,
-    target_type: targetType,
-    target_id: targetId,
-    details,
-  });
+  try {
+    await supabase.from("admin_activity_logs").insert({
+      admin_id: adminId,
+      admin_email: adminEmail,
+      action,
+      target_type: targetType,
+      target_id: targetId,
+      details,
+    });
+  } catch {
+    // Do not block admin action if audit log table is not yet migrated
+  }
 }
 
 export async function adminUpdateOrderStatusAction(

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,7 +41,8 @@ export async function placeOrderAction(input: z.infer<typeof placeOrderSchema>) 
     return { ok: false as const, error: "Please sign in to place an order." };
   }
 
-  const { data, error } = await supabase.rpc("place_order", {
+  // Try full 10-arg RPC (supports coupons & showroom pickup)
+  let { data, error } = await supabase.rpc("place_order", {
     p_customer_name: parsed.data.customerName,
     p_customer_phone: parsed.data.customerPhone,
     p_delivery_address: parsed.data.deliveryAddress,
@@ -54,13 +55,33 @@ export async function placeOrderAction(input: z.infer<typeof placeOrderSchema>) 
     p_pickup_slot: parsed.data.pickupSlot || null,
   });
 
+  // Backwards-compatible fallback if database only has the initial 7-arg place_order RPC
+  if (error && (error.code === "PGRST202" || error.message.includes("Could not find the function"))) {
+    const legacyDelivery = parsed.data.deliveryMethod === "express" ? "express" : "standard";
+    const fallback = await supabase.rpc("place_order", {
+      p_customer_name: parsed.data.customerName,
+      p_customer_phone: parsed.data.customerPhone,
+      p_delivery_address: parsed.data.deliveryAddress,
+      p_delivery_method: legacyDelivery,
+      p_payment_method: parsed.data.paymentMethod,
+      p_idempotency_key: parsed.data.idempotencyKey,
+      p_items: parsed.data.items,
+    });
+    data = fallback.data;
+    error = fallback.error;
+  }
+
   if (error || !data) {
     return {
       ok: false as const,
-      error: error?.message || "Could not place order. Please check stock and try again.",
+      error:
+        error?.code === "42501"
+          ? "Database permission error. Please run supabase/migrations/0003_fix_grants_and_all.sql in Supabase SQL Editor."
+          : error?.message || "Could not place order. Please check stock and try again.",
     };
   }
 
+  revalidateTag("products", "max");
   revalidatePath("/orders");
   revalidatePath("/shop");
   revalidatePath("/");
@@ -86,9 +107,11 @@ export async function cancelOrderAction(orderId: string) {
     return { ok: false as const, error: error.message };
   }
 
+  revalidateTag("products", "max");
   revalidatePath("/orders");
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/shop");
+  revalidatePath("/");
 
   return { ok: true as const };
 }

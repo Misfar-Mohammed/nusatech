@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 
 export interface CartItem {
   productId: string;
@@ -42,16 +42,26 @@ const RECENT_KEY = "nusatech_recent_v1";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const cartRef = useRef<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [lastRemoved, setLastRemoved] = useState<CartItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
 
   useEffect(() => {
     try {
       const rawCart = localStorage.getItem(CART_KEY);
-      if (rawCart) setCart(JSON.parse(rawCart));
+      if (rawCart) {
+        const parsed = JSON.parse(rawCart) as CartItem[];
+        setCart(parsed);
+        cartRef.current = parsed;
+      }
       const rawWish = localStorage.getItem(WISHLIST_KEY);
       if (rawWish) setWishlist(JSON.parse(rawWish));
       const rawRecent = localStorage.getItem(RECENT_KEY);
@@ -79,50 +89,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? null : curr));
-    }, 2400);
+    }, 2600);
   }, []);
 
   const addToCart = useCallback(
     (item: Omit<CartItem, "quantity">, qty = 1): { ok: boolean; reason?: string } => {
       if (item.maxStock <= 0) {
+        showToast("This item is out of stock.");
         return { ok: false, reason: "This item is out of stock." };
       }
-      let result: { ok: boolean; reason?: string } = { ok: true };
-      setCart((prev) => {
-        const idx = prev.findIndex(
-          (c) =>
-            c.productId === item.productId &&
-            c.selectedColor === item.selectedColor &&
-            c.selectedStorage === item.selectedStorage
-        );
-        if (idx >= 0) {
-          const existing = prev[idx];
-          const nextQty = existing.quantity + qty;
-          if (nextQty > item.maxStock) {
-            result = { ok: false, reason: `Only ${item.maxStock} left in stock.` };
-            return prev;
-          }
-          const copy = [...prev];
-          copy[idx] = { ...existing, quantity: nextQty, maxStock: item.maxStock };
-          return copy;
+
+      const prev = cartRef.current;
+      const idx = prev.findIndex(
+        (c) =>
+          c.productId === item.productId &&
+          c.selectedColor === item.selectedColor &&
+          c.selectedStorage === item.selectedStorage
+      );
+
+      let nextCart: CartItem[];
+      if (idx >= 0) {
+        const existing = prev[idx];
+        const nextQty = existing.quantity + qty;
+        if (nextQty > item.maxStock) {
+          const msg = `Only ${item.maxStock} left in stock.`;
+          showToast(msg);
+          return { ok: false, reason: msg };
         }
-        const safeQty = Math.min(qty, item.maxStock);
-        return [...prev, { ...item, quantity: safeQty }];
-      });
-      if (result.ok) {
-        showToast(`${item.name} added to cart`);
+        nextCart = [...prev];
+        nextCart[idx] = { ...existing, quantity: nextQty, maxStock: item.maxStock };
+      } else {
+        const safeQty = Math.min(Math.max(1, qty), item.maxStock);
+        nextCart = [...prev, { ...item, quantity: safeQty }];
       }
-      return result;
+
+      cartRef.current = nextCart;
+      setCart(nextCart);
+      showToast(`${item.name} added to cart`);
+      return { ok: true };
     },
     [showToast]
   );
 
   const updateQuantity = useCallback(
     (productId: string, color: string, storage: string, quantity: number) => {
-      setCart((prev) =>
-        prev
+      setCart((prev) => {
+        const next = prev
           .map((item) => {
             if (
               item.productId === productId &&
@@ -134,8 +149,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             }
             return item;
           })
-          .filter((item) => item.quantity > 0)
-      );
+          .filter((item) => item.quantity > 0);
+        cartRef.current = next;
+        return next;
+      });
     },
     []
   );
@@ -149,7 +166,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           item.selectedStorage === storage
       );
       if (target) setLastRemoved(target);
-      return prev.filter(
+      const next = prev.filter(
         (item) =>
           !(
             item.productId === productId &&
@@ -157,6 +174,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             item.selectedStorage === storage
           )
       );
+      cartRef.current = next;
+      return next;
     });
   }, []);
 
@@ -170,13 +189,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           item.selectedStorage === lastRemoved.selectedStorage
       );
       if (exists) return prev;
-      return [...prev, lastRemoved];
+      const next = [...prev, lastRemoved];
+      cartRef.current = next;
+      return next;
     });
     setLastRemoved(null);
   }, [lastRemoved]);
 
   const clearLastRemoved = useCallback(() => setLastRemoved(null), []);
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearCart = useCallback(() => {
+    cartRef.current = [];
+    setCart([]);
+  }, []);
 
   const toggleWishlist = useCallback(
     (productId: string) => {

@@ -23,10 +23,12 @@ export function OrderTrackingClient({
   initialOrder,
   items,
   reviewedProductIds,
+  productMeta = {},
 }: {
   initialOrder: Order;
   items: OrderItem[];
   reviewedProductIds: string[];
+  productMeta?: Record<string, { slug: string; image_url: string; stock: number; price_idr: number }>;
 }) {
   const router = useRouter();
   const { addToCart } = useStore();
@@ -144,22 +146,29 @@ export function OrderTrackingClient({
           <button
             type="button"
             onClick={() => {
+              let addedCount = 0;
               items.forEach((item) => {
-                addToCart(
+                const meta = productMeta[item.product_id];
+                const res = addToCart(
                   {
                     productId: item.product_id,
-                    slug: "",
+                    slug: meta?.slug || "",
                     name: item.product_name,
-                    price_idr: item.unit_price_idr,
-                    image_url: "/nusatech-orange-icon.png",
+                    price_idr: meta?.price_idr ?? item.unit_price_idr,
+                    image_url: meta?.image_url || "/nusatech-orange-icon.png",
                     selectedColor: item.selected_color || "Standard",
                     selectedStorage: item.selected_storage || "Standard",
-                    maxStock: 99,
+                    maxStock: meta?.stock ?? 0,
                   },
                   item.quantity
                 );
+                if (res.ok) addedCount++;
               });
-              router.push("/cart");
+              if (addedCount > 0) {
+                router.push("/cart");
+              } else {
+                setActionMsg("These items are currently out of stock or unavailable.");
+              }
             }}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--nusa-soft)] px-4 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:bg-[#ffe5d0]"
           >

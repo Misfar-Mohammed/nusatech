@@ -103,12 +103,15 @@ export function CheckoutClient({
     setSubmitting(true);
 
     if (saveNewAddress && deliveryMethod !== "pickup" && deliveryAddress.trim().length >= 10) {
-      await saveAddressAction({
+      const savedRes = await saveAddressAction({
         label: "Saved",
         recipientName: customerName,
         phone: customerPhone,
         addressLine: deliveryAddress,
       });
+      if (savedRes.ok && savedRes.address) {
+        setAddresses((prev) => [savedRes.address as SavedAddress, ...prev]);
+      }
     }
 
     const effectiveAddress =
@@ -439,9 +442,24 @@ export function CheckoutClient({
                 </button>
               </div>
               {couponMsg && (
-                <p className={`mt-1.5 text-xs font-semibold ${appliedCoupon ? "text-emerald-700" : "text-red-600"}`}>
-                  {couponMsg}
-                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <p className={`text-xs font-semibold ${appliedCoupon ? "text-emerald-700" : "text-red-600"}`}>
+                    {couponMsg}
+                  </p>
+                  {appliedCoupon && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        setCouponInput("");
+                        setCouponMsg(null);
+                      }}
+                      className="text-xs font-semibold text-[var(--nusa-muted)] underline hover:text-[var(--nusa-ink)]"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 

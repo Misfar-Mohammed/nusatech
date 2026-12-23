@@ -688,10 +688,15 @@ export function AdminDashboardClient({
                 <button
                   type="button"
                   onClick={async () => {
-                    await adminToggleCouponAction(c.id, !c.is_active);
+                    const res = await adminToggleCouponAction(c.id, !c.is_active);
+                    if (!res.ok) {
+                      setToast(res.error);
+                      return;
+                    }
                     setCoupons((prev) =>
                       prev.map((item) => (item.id === c.id ? { ...item, is_active: !c.is_active } : item))
                     );
+                    setToast(`Coupon ${c.code} ${!c.is_active ? "activated" : "paused"}.`);
                   }}
                   className={`min-h-[40px] rounded-xl px-4 text-xs font-semibold ${
                     c.is_active
@@ -799,12 +804,17 @@ export function AdminDashboardClient({
                       onClick={async () => {
                         const text = replyDrafts[t.id] ?? "";
                         if (!text.trim()) return;
-                        await adminReplySupportAction(t.id, text);
+                        const res = await adminReplySupportAction(t.id, text);
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setTickets((prev) =>
                           prev.map((x) =>
                             x.id === t.id ? { ...x, admin_reply: text, status: "replied" } : x
                           )
                         );
+                        setToast("Reply sent.");
                       }}
                       className="min-h-[40px] rounded-lg bg-[var(--nusa-orange-dark)] px-3 text-xs font-semibold text-white"
                     >
@@ -830,10 +840,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminUpdateReturnAction(r.id, "approved");
+                        const res = await adminUpdateReturnAction(r.id, "approved");
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setReturns((prev) =>
                           prev.map((x) => (x.id === r.id ? { ...x, status: "approved" } : x))
                         );
+                        setToast("Return approved.");
                       }}
                       className="min-h-[38px] rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white"
                     >
@@ -842,10 +857,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminUpdateReturnAction(r.id, "rejected");
+                        const res = await adminUpdateReturnAction(r.id, "rejected");
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setReturns((prev) =>
                           prev.map((x) => (x.id === r.id ? { ...x, status: "rejected" } : x))
                         );
+                        setToast("Return rejected.");
                       }}
                       className="min-h-[38px] rounded-lg border border-red-300 px-3 text-xs font-semibold text-red-700"
                     >
@@ -878,10 +898,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminUpdateRequestStatusAction("student_requests", r.id, "approved");
+                        const res = await adminUpdateRequestStatusAction("student_requests", r.id, "approved");
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setStudentReqs((prev) =>
                           prev.map((item) => (item.id === r.id ? { ...item, status: "approved" } : item))
                         );
+                        setToast("Student request approved.");
                       }}
                       className="min-h-[38px] rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white"
                     >
@@ -890,10 +915,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminUpdateRequestStatusAction("student_requests", r.id, "rejected");
+                        const res = await adminUpdateRequestStatusAction("student_requests", r.id, "rejected");
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setStudentReqs((prev) =>
                           prev.map((item) => (item.id === r.id ? { ...item, status: "rejected" } : item))
                         );
+                        setToast("Student request rejected.");
                       }}
                       className="min-h-[38px] rounded-lg border border-red-300 px-3 text-xs font-semibold text-red-700"
                     >
@@ -920,10 +950,15 @@ export function AdminDashboardClient({
                   <button
                     type="button"
                     onClick={async () => {
-                      await adminUpdateRequestStatusAction("bulk_requests", r.id, "quoted");
+                      const res = await adminUpdateRequestStatusAction("bulk_requests", r.id, "quoted");
+                      if (!res.ok) {
+                        setToast(res.error);
+                        return;
+                      }
                       setBulkReqs((prev) =>
                         prev.map((item) => (item.id === r.id ? { ...item, status: "quoted" } : item))
                       );
+                      setToast("Bulk request marked quoted.");
                     }}
                     className="mt-3 min-h-[38px] rounded-lg bg-[var(--nusa-orange-dark)] px-3 text-xs font-semibold text-white"
                   >
@@ -950,10 +985,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminConfirmTradeInAction(ti.id, "confirmed", ti.estimated_value_idr);
+                        const res = await adminConfirmTradeInAction(ti.id, "confirmed", ti.estimated_value_idr);
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setTradeIns((prev) =>
                           prev.map((x) => (x.id === ti.id ? { ...x, status: "confirmed" } : x))
                         );
+                        setToast("Trade-in value confirmed.");
                       }}
                       className="min-h-[38px] rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white"
                     >
@@ -962,10 +1002,15 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await adminConfirmTradeInAction(ti.id, "rejected");
+                        const res = await adminConfirmTradeInAction(ti.id, "rejected");
+                        if (!res.ok) {
+                          setToast(res.error);
+                          return;
+                        }
                         setTradeIns((prev) =>
                           prev.map((x) => (x.id === ti.id ? { ...x, status: "rejected" } : x))
                         );
+                        setToast("Trade-in rejected.");
                       }}
                       className="min-h-[38px] rounded-lg border border-red-300 px-3 text-xs font-semibold text-red-700"
                     >
