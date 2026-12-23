@@ -99,7 +99,7 @@ export function ProductDetailView({ product, reviews }: ProductDetailViewProps) 
                   animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: "easeOut" }}
-                  className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white"
+                  className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F4F5F7] sm:aspect-[4/3]"
                 >
                   <Image
                     src={product.image_url}
@@ -107,7 +107,7 @@ export function ProductDetailView({ product, reviews }: ProductDetailViewProps) 
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center"
+                    className="object-contain p-4 sm:p-6"
                   />
                   {/* Subtle color indicator pill */}
                   <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--nusa-ink)] shadow-xs">

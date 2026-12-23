@@ -80,14 +80,14 @@ export default function CartPage() {
               >
                 <Link
                   href={`/products/${item.slug}`}
-                  className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--nusa-soft)]"
+                  className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7]"
                 >
                   <Image
                     src={item.image_url}
                     alt={item.name}
                     fill
                     sizes="96px"
-                    className="object-cover"
+                    className="object-contain p-2"
                   />
                 </Link>
 

@@ -34,31 +34,31 @@ export default async function HomePage() {
 
       {/* Circular Category Icons Row */}
       <section className="mt-8" aria-labelledby="categories-heading">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 id="categories-heading" className="text-lg font-bold text-[var(--nusa-ink)] sm:text-xl">
             Categories
           </h2>
           <Link
             href="/categories"
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
           >
             View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-4">
+        <div className="no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1 snap-x sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:pb-0">
           {categories.map((cat) => {
             const Icon = cat.icon;
             return (
               <Link
                 key={cat.slug}
                 href={cat.href}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-[#EAECEF] bg-white p-3 text-center transition-all hover:-translate-y-0.5 hover:border-[var(--nusa-orange)] hover:shadow-sm sm:p-4"
+                className="group flex min-w-[82px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl border border-[#EAECEF] bg-white px-2.5 py-3 text-center transition-all hover:-translate-y-0.5 hover:border-[var(--nusa-orange)] hover:shadow-sm sm:min-w-0 sm:p-4"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--nusa-soft)] text-[var(--nusa-orange-dark)] transition-colors group-hover:bg-[var(--nusa-orange)] group-hover:text-white">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nusa-soft)] text-[var(--nusa-orange-dark)] transition-colors group-hover:bg-[var(--nusa-orange)] group-hover:text-white sm:h-12 sm:w-12">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-semibold text-[var(--nusa-ink)] sm:text-sm">
+                <span className="whitespace-nowrap text-xs font-semibold text-[var(--nusa-ink)] sm:text-sm">
                   {cat.label}
                 </span>
               </Link>
@@ -69,13 +69,13 @@ export default async function HomePage() {
 
       {/* Deals of the Day */}
       <section className="mt-10" aria-labelledby="deals-heading">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 id="deals-heading" className="text-lg font-bold text-[var(--nusa-ink)] sm:text-xl">
             Deals of the Day
           </h2>
           <Link
             href="/shop"
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
           >
             View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -90,8 +90,8 @@ export default async function HomePage() {
 
       {/* Smartphones Grid */}
       <section className="mt-12" aria-labelledby="phones-heading">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <h2 id="phones-heading" className="text-lg font-bold text-[var(--nusa-ink)] sm:text-xl">
               Smartphones
             </h2>
@@ -101,9 +101,9 @@ export default async function HomePage() {
           </div>
           <Link
             href="/shop?category=phones"
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
           >
-            See all phones <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
@@ -116,8 +116,8 @@ export default async function HomePage() {
 
       {/* Audio, Wearables & Accessories */}
       <section className="mt-12" aria-labelledby="accessories-heading">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <h2 id="accessories-heading" className="text-lg font-bold text-[var(--nusa-ink)] sm:text-xl">
               Audio, Wearables &amp; Power
             </h2>
@@ -127,9 +127,9 @@ export default async function HomePage() {
           </div>
           <Link
             href="/shop"
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
           >
-            Full catalog <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 

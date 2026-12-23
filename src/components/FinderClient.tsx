@@ -145,13 +145,13 @@ export function FinderClient({ phones }: { phones: Product[] }) {
                     : "border-[var(--nusa-border)] bg-white"
                 }`}
               >
-                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-white">
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7]">
                   <Image
                     src={phone.image_url}
                     alt={phone.name}
                     fill
                     sizes="112px"
-                    className="object-cover"
+                    className="object-contain p-2"
                   />
                 </div>
                 <div className="flex-1">

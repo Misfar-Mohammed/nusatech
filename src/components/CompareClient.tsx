@@ -73,13 +73,13 @@ export function CompareClient({ phones, initialSlug }: CompareClientProps) {
               <th className="w-40 p-4 text-sm font-semibold text-[var(--nusa-muted)]">Feature</th>
               {activePhones.map((phone) => (
                 <th key={phone.id} className="p-4 align-top">
-                  <div className="relative h-28 w-28 overflow-hidden rounded-xl bg-white">
+                  <div className="relative h-28 w-28 overflow-hidden rounded-xl bg-[#F4F5F7]">
                     <Image
                       src={phone.image_url}
                       alt={phone.name}
                       fill
                       sizes="112px"
-                      className="object-cover"
+                      className="object-contain p-2"
                     />
                   </div>
                   <div className="mt-3 text-lg font-bold text-[var(--nusa-ink)]">{phone.name}</div>

@@ -64,7 +64,7 @@ export default async function RootLayout({
       lang="en"
       className={`${poppins.variable} ${publicSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#F7F8FA] text-[var(--nusa-ink)]">
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-[#F7F8FA] text-[var(--nusa-ink)]">
         <LanguageProvider>
           <StoreProvider>
             <a

@@ -39,13 +39,13 @@ export function WishlistClient({ products }: { products: Product[] }) {
               className="flex flex-col justify-between rounded-2xl border border-[var(--nusa-border)] bg-white p-4"
             >
               <Link href={`/products/${item.slug}`}>
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--nusa-soft)]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F4F5F7]">
                   <Image
                     src={item.image_url}
                     alt={item.name}
                     fill
                     sizes="(max-width: 640px) 100vw, 33vw"
-                    className="object-cover"
+                    className="object-contain p-3"
                   />
                 </div>
                 <h2 className="mt-3 text-lg font-bold text-[var(--nusa-ink)]">{item.name}</h2>

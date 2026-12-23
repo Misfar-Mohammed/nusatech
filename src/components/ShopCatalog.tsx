@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Search, SlidersHorizontal, Heart, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/types/database";
-import { formatIDR, CATEGORY_LABELS } from "@/lib/format";
-import { useStore } from "@/lib/store";
+import { formatIDR } from "@/lib/format";
+import { AnimatedProductCard } from "@/components/AnimatedProductCard";
 
 interface ShopCatalogProps {
   products: Product[];
@@ -20,7 +19,6 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
   const [brand, setBrand] = useState("all");
   const [maxPrice, setMaxPrice] = useState<number>(12000000);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
-  const { isWishlisted, toggleWishlist } = useStore();
 
   const brands = useMemo(() => {
     return Array.from(new Set(products.map((p) => p.brand))).sort();
@@ -61,30 +59,30 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[var(--nusa-ink)]">Shop NusaTech</h1>
-          <p className="mt-1 text-base text-[var(--nusa-muted)]">
+          <h1 className="text-2xl font-bold text-[var(--nusa-ink)] sm:text-3xl">Shop NusaTech</h1>
+          <p className="mt-1 text-sm text-[var(--nusa-muted)] sm:text-base">
             {filtered.length} {filtered.length === 1 ? "item" : "items"} available
           </p>
         </div>
         <Link
           href="/finder"
-          className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--nusa-border)] bg-[var(--nusa-soft)] px-4 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:border-[var(--nusa-orange)]"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#EAECEF] bg-[var(--nusa-soft)] px-4 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:border-[var(--nusa-orange)]"
         >
           Not sure? Try Phone Finder →
         </Link>
       </div>
 
-      {/* Search & Filters */}
-      <div className="mt-6 grid items-center gap-3 rounded-2xl border border-[var(--nusa-border)] bg-[var(--nusa-soft)] p-4 md:grid-cols-12">
-        <div className="relative md:col-span-4">
+      {/* Search & Filters — clean 2-col on mobile, 12-col row on desktop */}
+      <div className="mt-5 grid grid-cols-2 items-center gap-2.5 rounded-2xl border border-[#EAECEF] bg-white p-3.5 shadow-2xs sm:gap-3 sm:p-4 md:grid-cols-12">
+        <div className="relative col-span-2 md:col-span-4">
           <label htmlFor="shop-search" className="sr-only">
             Search phones and accessories
           </label>
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--nusa-muted)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--nusa-muted)]"
             aria-hidden="true"
           />
           <input
@@ -93,11 +91,11 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Galaxy, vivo, earbuds..."
-            className="min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] bg-white pl-11 pr-4 text-base text-[var(--nusa-ink)] focus:border-[var(--nusa-orange)]"
+            className="min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-[#F4F5F7] pl-10 pr-4 text-sm text-[var(--nusa-ink)] focus:border-[var(--nusa-orange)] focus:bg-white sm:text-base"
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="col-span-1 md:col-span-2">
           <label htmlFor="filter-category" className="sr-only">
             Category
           </label>
@@ -105,7 +103,7 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
             id="filter-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] bg-white px-3 text-base text-[var(--nusa-ink)]"
+            className="min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-white px-2.5 text-sm text-[var(--nusa-ink)] sm:px-3"
           >
             <option value="all">All categories</option>
             <option value="phones">Phones</option>
@@ -116,7 +114,7 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="col-span-1 md:col-span-2">
           <label htmlFor="filter-brand" className="sr-only">
             Brand
           </label>
@@ -124,7 +122,7 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
             id="filter-brand"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] bg-white px-3 text-base text-[var(--nusa-ink)]"
+            className="min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-white px-2.5 text-sm text-[var(--nusa-ink)] sm:px-3"
           >
             <option value="all">All brands</option>
             {brands.map((b) => (
@@ -135,7 +133,7 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="col-span-2 sm:col-span-1 md:col-span-2">
           <label htmlFor="filter-sort" className="sr-only">
             Sort by
           </label>
@@ -143,18 +141,18 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
             id="filter-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc")}
-            className="min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] bg-white px-3 text-base text-[var(--nusa-ink)]"
+            className="min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-white px-2.5 text-sm text-[var(--nusa-ink)] sm:px-3"
           >
-            <option value="featured">Featured</option>
+            <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price: Low to High</option>
             <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
 
-        <div className="flex flex-col justify-center md:col-span-2">
+        <div className="col-span-2 flex flex-col justify-center px-1 sm:col-span-1 md:col-span-2">
           <label htmlFor="filter-price" className="flex items-center justify-between text-xs font-semibold text-[var(--nusa-ink)]">
             <span className="inline-flex items-center gap-1">
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> Max price
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> Max
             </span>
             <span>{formatIDR(maxPrice)}</span>
           </label>
@@ -173,7 +171,7 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
 
       {/* Empty State */}
       {filtered.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--nusa-border)] bg-white p-10 text-center">
+        <div className="mt-10 rounded-2xl border border-[#EAECEF] bg-white p-10 text-center">
           <h2 className="text-xl font-bold text-[var(--nusa-ink)]">No matching items found</h2>
           <p className="mt-2 text-base text-[var(--nusa-muted)]">
             Try clearing one of your filters or raising the maximum price.
@@ -188,76 +186,15 @@ export function ShopCatalog({ products, initialCategory = "all", initialQuery = 
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((product) => {
-            const wished = isWishlisted(product.id);
-            return (
-              <div
-                key={product.id}
-                className="group relative flex flex-col rounded-2xl border border-[var(--nusa-border)] bg-white p-4 transition-colors hover:border-[var(--nusa-orange)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product.id)}
-                  aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-                  className="absolute right-6 top-6 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--nusa-ink)] shadow-xs hover:bg-[var(--nusa-soft)]"
-                >
-                  <Heart
-                    className={`h-5 w-5 ${wished ? "fill-[var(--nusa-orange)] text-[var(--nusa-orange)]" : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <Link href={`/products/${product.slug}`} className="flex flex-1 flex-col">
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[var(--nusa-soft)]">
-                    <Image
-                      src={product.image_url}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="mt-4 flex flex-1 flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium text-[var(--nusa-muted)]">
-                        <span>{product.brand}</span>
-                        <span>{CATEGORY_LABELS[product.category] ?? product.category}</span>
-                      </div>
-                      <h2 className="mt-1 text-lg font-bold text-[var(--nusa-ink)]">
-                        {product.name}
-                      </h2>
-                      <p className="mt-1 line-clamp-2 text-sm text-[var(--nusa-muted)]">
-                        {product.short_description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-base font-bold text-[var(--nusa-ink)]">
-                          {formatIDR(product.price_idr)}
-                        </div>
-                        {product.original_price_idr && (
-                          <div className="text-xs text-[var(--nusa-muted)] line-through">
-                            {formatIDR(product.original_price_idr)}
-                          </div>
-                        )}
-                      </div>
-                      <span
-                        className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                          product.stock > 0
-                            ? "bg-[var(--nusa-soft)] text-[var(--nusa-orange-dark)]"
-                            : "bg-gray-100 text-gray-600"
-                        }`}
-                      >
-                        {product.stock > 0 ? `${product.stock} left` : "Out of stock"}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {filtered.map((product) => (
+            <AnimatedProductCard
+              key={product.id}
+              product={product}
+              showCategory
+              showWishlistButton
+            />
+          ))}
         </div>
       )}
     </div>

@@ -29,13 +29,13 @@ export function RecentlyViewedStrip({ products }: { products: Product[] }) {
             href={`/products/${item.slug}`}
             className="flex flex-col rounded-2xl border border-[#EAECEF] bg-white p-3 transition-shadow hover:shadow-sm"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F7F8FA]">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F4F5F7]">
               <Image
                 src={item.image_url}
                 alt={item.name}
                 fill
                 sizes="160px"
-                className="object-cover"
+                className="object-contain p-2"
               />
             </div>
             <div className="mt-2 truncate text-xs font-bold text-[var(--nusa-ink)]">

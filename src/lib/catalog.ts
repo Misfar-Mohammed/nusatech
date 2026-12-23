@@ -2,6 +2,23 @@ import { createClient as createPublicClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import type { Product } from "@/types/database";
 
+const LOCAL_PRODUCT_IMAGES: Record<string, string> = {
+  "samsung-galaxy-a55": "/products/samsung-galaxy-a55.jpg",
+  "vivo-v30": "/products/vivo-v30.jpg",
+  "iphone-13": "/products/iphone-13.jpg",
+  "samsung-galaxy-a15": "/products/samsung-galaxy-a15.jpg",
+  "xiaomi-redmi-note-13-pro": "/products/xiaomi-redmi-note-13-pro.jpg",
+  "oppo-reno-11-5g": "/products/oppo-reno-11-5g.jpg",
+  "iphone-15": "/products/iphone-15.jpg",
+  "galaxy-fit-3": "/products/galaxy-fit-3.jpg",
+  "nusa-buds-pro": "/products/nusa-buds-pro.jpg",
+  "nusa-studio-headphones": "/products/nusa-studio-headphones.jpg",
+  "anker-powercore-20k": "/products/anker-powercore-20k.jpg",
+  "anker-gan-65w-charger": "/products/anker-gan-65w-charger.jpg",
+  "watch-active-s": "/products/watch-active-s.jpg",
+  "nusa-magsafe-case-kit": "/products/nusa-magsafe-case-kit.jpg",
+};
+
 export const FALLBACK_PRODUCTS: Product[] = [
   {
     id: "11111111-1111-4111-8111-111111111101",
@@ -27,11 +44,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Awesome Lilac", hex: "#DDD6FE" },
     ],
     storages: ["128GB", "256GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/samsung-galaxy-a55.jpg",
+    gallery_urls: ["/products/samsung-galaxy-a55.jpg"],
     is_featured: true,
     is_active: true,
     created_at: "2026-01-01T00:00:00.000Z",
@@ -59,11 +73,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Volcanic Black", hex: "#18181B" },
     ],
     storages: ["256GB", "512GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/vivo-v30.jpg",
+    gallery_urls: ["/products/vivo-v30.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-02T00:00:00.000Z",
@@ -87,16 +98,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
       battery: "3240 mAh, MagSafe",
     },
     colors: [
+      { name: "Alpine Green", hex: "#2D4A35" },
       { name: "Midnight", hex: "#14171F" },
       { name: "Starlight", hex: "#F5F5F4" },
-      { name: "Product Red", hex: "#DC2626" },
     ],
     storages: ["128GB", "256GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/iphone-13.jpg",
+    gallery_urls: ["/products/iphone-13.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-03T00:00:00.000Z",
@@ -120,16 +128,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
       battery: "5000 mAh, 25W",
     },
     colors: [
+      { name: "Light Blue", hex: "#60A5FA" },
       { name: "Blue Black", hex: "#1E293B" },
-      { name: "Light Blue", hex: "#93C5FD" },
       { name: "Yellow", hex: "#FDE047" },
     ],
     storages: ["128GB", "256GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/samsung-galaxy-a15.jpg",
+    gallery_urls: ["/products/samsung-galaxy-a15.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-04T00:00:00.000Z",
@@ -153,16 +158,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
       battery: "5100 mAh, 67W",
     },
     colors: [
+      { name: "Ocean Teal", hex: "#0D9488" },
       { name: "Midnight Black", hex: "#14171F" },
       { name: "Aurora Purple", hex: "#A78BFA" },
-      { name: "Ocean Teal", hex: "#0D9488" },
     ],
     storages: ["256GB", "512GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/xiaomi-redmi-note-13-pro.jpg",
+    gallery_urls: ["/products/xiaomi-redmi-note-13-pro.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-05T00:00:00.000Z",
@@ -190,11 +192,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Rock Grey", hex: "#4B5563" },
     ],
     storages: ["256GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/oppo-reno-11-5g.jpg",
+    gallery_urls: ["/products/oppo-reno-11-5g.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-06T00:00:00.000Z",
@@ -223,11 +222,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Pink", hex: "#FCE7F3" },
     ],
     storages: ["128GB", "256GB"],
-    image_url:
-      "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/iphone-15.jpg",
+    gallery_urls: ["/products/iphone-15.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-07T00:00:00.000Z",
@@ -255,11 +251,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Pink Gold", hex: "#FBCFE8" },
     ],
     storages: ["Standard"],
-    image_url:
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/galaxy-fit-3.jpg",
+    gallery_urls: ["/products/galaxy-fit-3.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-08T00:00:00.000Z",
@@ -287,11 +280,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "Warm White", hex: "#F5F5F4" },
     ],
     storages: ["Standard"],
-    image_url:
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/nusa-buds-pro.jpg",
+    gallery_urls: ["/products/nusa-buds-pro.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-09T00:00:00.000Z",
@@ -314,15 +304,12 @@ export const FALLBACK_PRODUCTS: Product[] = [
       battery: "Up to 45 hours",
     },
     colors: [
+      { name: "Graphite Cream", hex: "#4B5563" },
       { name: "Sunset Orange", hex: "#F26A10" },
-      { name: "Matte Black", hex: "#14171F" },
     ],
     storages: ["Standard"],
-    image_url:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/nusa-studio-headphones.jpg",
+    gallery_urls: ["/products/nusa-studio-headphones.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-10T00:00:00.000Z",
@@ -346,11 +333,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
     },
     colors: [{ name: "Matte Black", hex: "#18181B" }],
     storages: ["20,000 mAh"],
-    image_url:
-      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/anker-powercore-20k.jpg",
+    gallery_urls: ["/products/anker-powercore-20k.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-11T00:00:00.000Z",
@@ -377,11 +361,8 @@ export const FALLBACK_PRODUCTS: Product[] = [
       { name: "White", hex: "#F5F5F4" },
     ],
     storages: ["65W"],
-    image_url:
-      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/anker-gan-65w-charger.jpg",
+    gallery_urls: ["/products/anker-gan-65w-charger.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-12T00:00:00.000Z",
@@ -404,15 +385,12 @@ export const FALLBACK_PRODUCTS: Product[] = [
       battery: "Up to 10 days",
     },
     colors: [
+      { name: "Ceramic White", hex: "#F4F5F7" },
       { name: "Graphite", hex: "#1F2937" },
-      { name: "Sand", hex: "#D6D3D1" },
     ],
     storages: ["44mm"],
-    image_url:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/watch-active-s.jpg",
+    gallery_urls: ["/products/watch-active-s.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-13T00:00:00.000Z",
@@ -420,34 +398,45 @@ export const FALLBACK_PRODUCTS: Product[] = [
   {
     id: "11111111-1111-4111-8111-111111111114",
     slug: "nusa-magsafe-case-kit",
-    name: "Nusa MagSafe Case & Ring",
+    name: "Nusa MagSafe Protective Case",
     brand: "NusaTech",
     category: "accessories",
     price_idr: 249000,
     original_price_idr: 299000,
     stock: 35,
-    short_description: "Shockproof clear magnetic case with aluminum kickstand.",
+    short_description: "Shockproof textured grip case with raised camera bevel.",
     description:
-      "Anti-yellowing clear polycarbonate case with strong N52 magnets and a flat-folding desk stand.",
+      "Tactile drop-tested protective case with raised camera guard, precision cutouts, and slim magnetic compatibility.",
     specs: {
-      material: "TPU + Polycarbonate",
+      material: "Textured TPU + Polycarbonate",
       compatibility: "iPhone 13 / 15 / Galaxy A55",
     },
     colors: [
-      { name: "Crystal Clear", hex: "#E5E7EB" },
-      { name: "Smoked Ink", hex: "#1F2937" },
+      { name: "Obsidian Ink", hex: "#14171F" },
+      { name: "Smoked Gray", hex: "#4B5563" },
     ],
     storages: ["Universal"],
-    image_url:
-      "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80",
-    gallery_urls: [
-      "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80",
-    ],
+    image_url: "/products/nusa-magsafe-case-kit.jpg",
+    gallery_urls: ["/products/nusa-magsafe-case-kit.jpg"],
     is_featured: false,
     is_active: true,
     created_at: "2026-01-14T00:00:00.000Z",
   },
 ];
+
+function applyStudioImageOverrides(products: Product[]): Product[] {
+  return products.map((p) => {
+    const localImg = LOCAL_PRODUCT_IMAGES[p.slug];
+    if (localImg && p.image_url.includes("images.unsplash.com")) {
+      return {
+        ...p,
+        image_url: localImg,
+        gallery_urls: [localImg],
+      };
+    }
+    return p;
+  });
+}
 
 const fetchCachedProducts = unstable_cache(
   async (): Promise<Product[]> => {
@@ -470,15 +459,16 @@ const fetchCachedProducts = unstable_cache(
         return FALLBACK_PRODUCTS;
       }
 
-      // Merge any new fallback items not yet seeded in DB so catalog stays rich
-      const dbSlugs = new Set(data.map((d: Product) => d.slug));
+      // Automatically upgrade legacy Unsplash URLs to local studio shots without breaking custom admin uploads
+      const normalized = applyStudioImageOverrides(data as Product[]);
+      const dbSlugs = new Set(normalized.map((d) => d.slug));
       const extras = FALLBACK_PRODUCTS.filter((f) => !dbSlugs.has(f.slug));
-      return [...(data as Product[]), ...extras];
+      return [...normalized, ...extras];
     } catch {
       return FALLBACK_PRODUCTS;
     }
   },
-  ["active-products-v2"],
+  ["active-products-v3-studio"],
   { revalidate: 60, tags: ["products"] }
 );
 
