@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Eye, EyeOff, CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { InteractiveLoginPhone } from "@/components/InteractiveLoginPhone";
+import { NusaLogo } from "@/components/NusaLogo";
 
 const registerSchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your full name"),
@@ -100,12 +100,7 @@ export default function RegisterPage() {
         <div className="mx-auto w-full max-w-md">
           <div className="flex items-center justify-between">
             <Link href="/" className="inline-flex min-h-[48px] items-center">
-              <Image
-                src="/nusatech-orange-transparent.svg"
-                alt="NusaTech"
-                width={136}
-                height={34}
-              />
+              <NusaLogo size="md" />
             </Link>
             <Link href="/" className="text-sm font-semibold text-[var(--nusa-muted)] hover:text-[var(--nusa-ink)]">
               Continue as guest →

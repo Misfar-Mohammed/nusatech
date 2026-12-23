@@ -2,13 +2,13 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { motion, useReducedMotion } from "framer-motion";
 import { Eye, EyeOff, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { InteractiveLoginPhone } from "@/components/InteractiveLoginPhone";
+import { NusaLogo } from "@/components/NusaLogo";
 
 const emailSchema = z.string().trim().email("That email doesn't look right");
 const passwordSchema = z.string().min(6, "Use at least 6 characters");
@@ -125,13 +125,7 @@ function LoginFormContent() {
         >
           <div className="flex items-center justify-between">
             <Link href="/" aria-label="NusaTech Home" className="inline-flex min-h-[48px] items-center">
-              <Image
-                src="/nusatech-orange-transparent.svg"
-                alt="NusaTech"
-                width={136}
-                height={34}
-                priority
-              />
+              <NusaLogo size="md" />
             </Link>
             <Link
               href="/"

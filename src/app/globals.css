@@ -16,7 +16,7 @@ html {
 }
 
 body {
-  background-color: var(--nusa-white);
+  background-color: #F7F8FA;
   color: var(--nusa-ink);
   font-family: var(--font-public-sans), system-ui, sans-serif;
   font-size: 1rem;

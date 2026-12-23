@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { z } from "zod";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { NusaLogo } from "@/components/NusaLogo";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--nusa-soft)] px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-[var(--nusa-border)] bg-white p-6 sm:p-8">
         <Link href="/" className="inline-flex min-h-[48px] items-center">
-          <Image src="/nusatech-orange-transparent.svg" alt="NusaTech" width={132} height={32} />
+          <NusaLogo size="md" />
         </Link>
 
         <h1 className="mt-6 text-2xl font-bold text-[var(--nusa-ink)]">Reset your password</h1>

@@ -1,4 +1,4 @@
--- NusaTech Starting Products Seed Data (Section 10)
+-- NusaTech Products Seed Data (14 curated products)
 
 insert into public.products (
   slug, name, brand, category, price_idr, original_price_idr, stock,
@@ -6,7 +6,7 @@ insert into public.products (
 ) values
 (
   'samsung-galaxy-a55',
-  'Samsung Galaxy A55',
+  'Samsung Galaxy A55 5G',
   'Samsung',
   'phones',
   5799000,
@@ -17,13 +17,13 @@ insert into public.products (
   '{"display": "6.6\" FHD+ Super AMOLED 120Hz", "chipset": "Exynos 1480", "camera": "50MP OIS + 12MP + 5MP", "battery": "5000 mAh, 25W"}',
   '[{"name": "Awesome Navy", "hex": "#1E293B"}, {"name": "Awesome Iceblue", "hex": "#BFDBFE"}, {"name": "Awesome Lilac", "hex": "#DDD6FE"}]',
   '["128GB", "256GB"]',
-  'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80"]',
   true
 ),
 (
   'vivo-v30',
-  'vivo V30',
+  'vivo V30 5G',
   'vivo',
   'phones',
   5999000,
@@ -34,8 +34,8 @@ insert into public.products (
   '{"display": "6.78\" AMOLED 120Hz", "chipset": "Snapdragon 7 Gen 3", "camera": "50MP OIS + 50MP Ultrawide", "battery": "5000 mAh, 80W"}',
   '[{"name": "Equatorial Green", "hex": "#115E59"}, {"name": "Volcanic Black", "hex": "#18181B"}]',
   '["256GB", "512GB"]',
-  'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -51,8 +51,8 @@ insert into public.products (
   '{"display": "6.1\" Super Retina XDR OLED", "chipset": "Apple A15 Bionic", "camera": "Dual 12MP OIS", "battery": "3240 mAh, MagSafe"}',
   '[{"name": "Midnight", "hex": "#14171F"}, {"name": "Starlight", "hex": "#F5F5F4"}, {"name": "Product Red", "hex": "#DC2626"}]',
   '["128GB", "256GB"]',
-  'https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -68,8 +68,59 @@ insert into public.products (
   '{"display": "6.5\" FHD+ Super AMOLED 90Hz", "chipset": "Helio G99", "camera": "50MP + 5MP + 2MP", "battery": "5000 mAh, 25W"}',
   '[{"name": "Blue Black", "hex": "#1E293B"}, {"name": "Light Blue", "hex": "#93C5FD"}, {"name": "Yellow", "hex": "#FDE047"}]',
   '["128GB", "256GB"]',
-  'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'xiaomi-redmi-note-13-pro',
+  'Redmi Note 13 Pro 5G',
+  'Xiaomi',
+  'phones',
+  4399000,
+  4799000,
+  20,
+  '200MP OIS camera, 1.5K 120Hz AMOLED, 67W turbo charge.',
+  'Crisp 1.5K AMOLED display with Corning Gorilla Glass Victus and a 200MP OIS main camera built for sharp night shots.',
+  '{"display": "6.67\" 1.5K AMOLED 120Hz", "chipset": "Snapdragon 7s Gen 2", "camera": "200MP OIS + 8MP + 2MP", "battery": "5100 mAh, 67W"}',
+  '[{"name": "Midnight Black", "hex": "#14171F"}, {"name": "Aurora Purple", "hex": "#A78BFA"}, {"name": "Ocean Teal", "hex": "#0D9488"}]',
+  '["256GB", "512GB"]',
+  'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'oppo-reno-11-5g',
+  'OPPO Reno 11 5G',
+  'OPPO',
+  'phones',
+  5499000,
+  5999000,
+  14,
+  '32MP telephoto portrait lens, 67W SUPERVOOC, slim 3D curve.',
+  'Natural-looking portrait photos with a dedicated 2x telephoto lens, ColorOS smoothness, and fast 67W charging.',
+  '{"display": "6.7\" 3D Curved AMOLED 120Hz", "chipset": "Dimensity 7050", "camera": "50MP OIS + 32MP Telephoto + 8MP", "battery": "5000 mAh, 67W"}',
+  '[{"name": "Wave Green", "hex": "#10B981"}, {"name": "Rock Grey", "hex": "#4B5563"}]',
+  '["256GB"]',
+  'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'iphone-15',
+  'iPhone 15',
+  'Apple',
+  'phones',
+  11499000,
+  12499000,
+  7,
+  'Dynamic Island, 48MP main camera, USB-C connector.',
+  'Color-infused glass back, 48MP high-resolution photos with 2x optical-quality Telephoto, and universal USB-C charging.',
+  '{"display": "6.1\" Super Retina XDR OLED", "chipset": "Apple A16 Bionic", "camera": "48MP + 12MP Ultrawide", "battery": "3349 mAh, USB-C & MagSafe"}',
+  '[{"name": "Black", "hex": "#14171F"}, {"name": "Blue", "hex": "#DBEAFE"}, {"name": "Pink", "hex": "#FCE7F3"}]',
+  '["128GB", "256GB"]',
+  'https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -85,8 +136,8 @@ insert into public.products (
   '{"display": "1.6\" AMOLED", "battery": "Up to 13 days", "water_resistance": "5ATM + IP68"}',
   '[{"name": "Dark Gray", "hex": "#374151"}, {"name": "Silver", "hex": "#E5E7EB"}, {"name": "Pink Gold", "hex": "#FBCFE8"}]',
   '["Standard"]',
-  'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -102,8 +153,25 @@ insert into public.products (
   '{"driver": "11mm Dynamic", "anc": "Hybrid 42dB ANC", "battery": "7h + 23h case"}',
   '[{"name": "Nusa Orange", "hex": "#F26A10"}, {"name": "Matte Ink", "hex": "#14171F"}, {"name": "Warm White", "hex": "#F5F5F4"}]',
   '["Standard"]',
-  'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'nusa-studio-headphones',
+  'Nusa Studio Wireless',
+  'NusaTech',
+  'audio',
+  1199000,
+  1499000,
+  16,
+  'Over-ear ANC headphones, 45h battery, memory foam pads.',
+  'Rich balanced sound for study and travel with multipoint Bluetooth, USB-C fast charge, and soft memory foam earcups.',
+  '{"driver": "40mm Custom", "anc": "Adaptive ANC", "battery": "Up to 45 hours"}',
+  '[{"name": "Sunset Orange", "hex": "#F26A10"}, {"name": "Matte Black", "hex": "#14171F"}]',
+  '["Standard"]',
+  'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -119,8 +187,25 @@ insert into public.products (
   '{"capacity": "20,000 mAh", "output": "30W USB-C PD", "ports": "1x USB-C, 1x USB-A"}',
   '[{"name": "Matte Black", "hex": "#18181B"}]',
   '["20,000 mAh"]',
-  'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'anker-gan-65w-charger',
+  'Anker 65W GaN Charger',
+  'Anker',
+  'power',
+  449000,
+  549000,
+  28,
+  'Compact 3-port GaN wall charger for laptop & phone.',
+  'Charge your phone, earbuds, and laptop from one pocket-sized Indonesian EU-plug wall adapter.',
+  '{"output": "65W Max PD", "ports": "2x USB-C, 1x USB-A", "plug": "Indonesia EU Plug"}',
+  '[{"name": "Matte Black", "hex": "#14171F"}, {"name": "White", "hex": "#F5F5F4"}]',
+  '["65W"]',
+  'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"]',
   false
 ),
 (
@@ -136,8 +221,31 @@ insert into public.products (
   '{"display": "1.43\" AMOLED", "gps": "Built-in GPS", "battery": "Up to 10 days"}',
   '[{"name": "Graphite", "hex": "#1F2937"}, {"name": "Sand", "hex": "#D6D3D1"}]',
   '["44mm"]',
-  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
-  '["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"]',
+  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"]',
+  false
+),
+(
+  'nusa-magsafe-case-kit',
+  'Nusa MagSafe Case & Ring',
+  'NusaTech',
+  'accessories',
+  249000,
+  299000,
+  35,
+  'Shockproof clear magnetic case with aluminum kickstand.',
+  'Anti-yellowing clear polycarbonate case with strong N52 magnets and a flat-folding desk stand.',
+  '{"material": "TPU + Polycarbonate", "compatibility": "iPhone 13 / 15 / Galaxy A55"}',
+  '[{"name": "Crystal Clear", "hex": "#E5E7EB"}, {"name": "Smoked Ink", "hex": "#1F2937"}]',
+  '["Universal"]',
+  'https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80',
+  '["https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80"]',
   false
 )
-on conflict (slug) do nothing;
+on conflict (slug) do update set
+  name = excluded.name,
+  price_idr = excluded.price_idr,
+  original_price_idr = excluded.original_price_idr,
+  image_url = excluded.image_url,
+  gallery_urls = excluded.gallery_urls,
+  short_description = excluded.short_description;

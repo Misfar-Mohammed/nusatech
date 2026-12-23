@@ -11,10 +11,11 @@ import { useStore } from "@/lib/store";
 interface ShopCatalogProps {
   products: Product[];
   initialCategory?: string;
+  initialQuery?: string;
 }
 
-export function ShopCatalog({ products, initialCategory = "all" }: ShopCatalogProps) {
-  const [query, setQuery] = useState("");
+export function ShopCatalog({ products, initialCategory = "all", initialQuery = "" }: ShopCatalogProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
   const [brand, setBrand] = useState("all");
   const [maxPrice, setMaxPrice] = useState<number>(12000000);
@@ -111,6 +112,7 @@ export function ShopCatalog({ products, initialCategory = "all" }: ShopCatalogPr
             <option value="audio">Audio</option>
             <option value="wearables">Wearables</option>
             <option value="power">Power</option>
+            <option value="accessories">Accessories</option>
           </select>
         </div>
 

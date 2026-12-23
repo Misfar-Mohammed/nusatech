@@ -1,11 +1,12 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient as createPublicClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import type { Product } from "@/types/database";
 
 export const FALLBACK_PRODUCTS: Product[] = [
   {
     id: "11111111-1111-4111-8111-111111111101",
     slug: "samsung-galaxy-a55",
-    name: "Samsung Galaxy A55",
+    name: "Samsung Galaxy A55 5G",
     brand: "Samsung",
     category: "phones",
     price_idr: 5799000,
@@ -27,18 +28,18 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["128GB", "256GB"],
     image_url:
-      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: true,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-01T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111102",
     slug: "vivo-v30",
-    name: "vivo V30",
+    name: "vivo V30 5G",
     brand: "vivo",
     category: "phones",
     price_idr: 5999000,
@@ -59,13 +60,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["256GB", "512GB"],
     image_url:
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-02T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111103",
@@ -92,13 +93,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["128GB", "256GB"],
     image_url:
-      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-03T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111104",
@@ -125,13 +126,111 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["128GB", "256GB"],
     image_url:
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-04T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111109",
+    slug: "xiaomi-redmi-note-13-pro",
+    name: "Redmi Note 13 Pro 5G",
+    brand: "Xiaomi",
+    category: "phones",
+    price_idr: 4399000,
+    original_price_idr: 4799000,
+    stock: 20,
+    short_description: "200MP OIS camera, 1.5K 120Hz AMOLED, 67W turbo charge.",
+    description:
+      "Crisp 1.5K AMOLED display with Corning Gorilla Glass Victus and a 200MP OIS main camera built for sharp night shots.",
+    specs: {
+      display: '6.67" 1.5K AMOLED 120Hz',
+      chipset: "Snapdragon 7s Gen 2",
+      camera: "200MP OIS + 8MP + 2MP",
+      battery: "5100 mAh, 67W",
+    },
+    colors: [
+      { name: "Midnight Black", hex: "#14171F" },
+      { name: "Aurora Purple", hex: "#A78BFA" },
+      { name: "Ocean Teal", hex: "#0D9488" },
+    ],
+    storages: ["256GB", "512GB"],
+    image_url:
+      "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-05T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111110",
+    slug: "oppo-reno-11-5g",
+    name: "OPPO Reno 11 5G",
+    brand: "OPPO",
+    category: "phones",
+    price_idr: 5499000,
+    original_price_idr: 5999000,
+    stock: 14,
+    short_description: "32MP telephoto portrait lens, 67W SUPERVOOC, slim 3D curve.",
+    description:
+      "Natural-looking portrait photos with a dedicated 2x telephoto lens, ColorOS smoothness, and fast 67W charging.",
+    specs: {
+      display: '6.7" 3D Curved AMOLED 120Hz',
+      chipset: "Dimensity 7050",
+      camera: "50MP OIS + 32MP Telephoto + 8MP",
+      battery: "5000 mAh, 67W",
+    },
+    colors: [
+      { name: "Wave Green", hex: "#10B981" },
+      { name: "Rock Grey", hex: "#4B5563" },
+    ],
+    storages: ["256GB"],
+    image_url:
+      "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-06T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111111",
+    slug: "iphone-15",
+    name: "iPhone 15",
+    brand: "Apple",
+    category: "phones",
+    price_idr: 11499000,
+    original_price_idr: 12499000,
+    stock: 7,
+    short_description: "Dynamic Island, 48MP main camera, USB-C connector.",
+    description:
+      "Color-infused glass back, 48MP high-resolution photos with 2x optical-quality Telephoto, and universal USB-C charging.",
+    specs: {
+      display: '6.1" Super Retina XDR OLED',
+      chipset: "Apple A16 Bionic",
+      camera: "48MP + 12MP Ultrawide",
+      battery: "3349 mAh, USB-C & MagSafe",
+    },
+    colors: [
+      { name: "Black", hex: "#14171F" },
+      { name: "Blue", hex: "#DBEAFE" },
+      { name: "Pink", hex: "#FCE7F3" },
+    ],
+    storages: ["128GB", "256GB"],
+    image_url:
+      "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-07T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111105",
@@ -157,13 +256,13 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["Standard"],
     image_url:
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-08T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111106",
@@ -189,13 +288,44 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["Standard"],
     image_url:
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-09T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111112",
+    slug: "nusa-studio-headphones",
+    name: "Nusa Studio Wireless",
+    brand: "NusaTech",
+    category: "audio",
+    price_idr: 1199000,
+    original_price_idr: 1499000,
+    stock: 16,
+    short_description: "Over-ear ANC headphones, 45h battery, memory foam pads.",
+    description:
+      "Rich balanced sound for study and travel with multipoint Bluetooth, USB-C fast charge, and soft memory foam earcups.",
+    specs: {
+      driver: "40mm Custom",
+      anc: "Adaptive ANC",
+      battery: "Up to 45 hours",
+    },
+    colors: [
+      { name: "Sunset Orange", hex: "#F26A10" },
+      { name: "Matte Black", hex: "#14171F" },
+    ],
+    storages: ["Standard"],
+    image_url:
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-10T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111107",
@@ -217,13 +347,44 @@ export const FALLBACK_PRODUCTS: Product[] = [
     colors: [{ name: "Matte Black", hex: "#18181B" }],
     storages: ["20,000 mAh"],
     image_url:
-      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-11T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111113",
+    slug: "anker-gan-65w-charger",
+    name: "Anker 65W GaN Charger",
+    brand: "Anker",
+    category: "power",
+    price_idr: 449000,
+    original_price_idr: 549000,
+    stock: 28,
+    short_description: "Compact 3-port GaN wall charger for laptop & phone.",
+    description:
+      "Charge your phone, earbuds, and laptop from one pocket-sized Indonesian EU-plug wall adapter.",
+    specs: {
+      output: "65W Max PD",
+      ports: "2x USB-C, 1x USB-A",
+      plug: "Indonesia EU Plug",
+    },
+    colors: [
+      { name: "Matte Black", hex: "#14171F" },
+      { name: "White", hex: "#F5F5F4" },
+    ],
+    storages: ["65W"],
+    image_url:
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-12T00:00:00.000Z",
   },
   {
     id: "11111111-1111-4111-8111-111111111108",
@@ -248,31 +409,79 @@ export const FALLBACK_PRODUCTS: Product[] = [
     ],
     storages: ["44mm"],
     image_url:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
     gallery_urls: [
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
     ],
     is_featured: false,
     is_active: true,
-    created_at: new Date().toISOString(),
+    created_at: "2026-01-13T00:00:00.000Z",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111114",
+    slug: "nusa-magsafe-case-kit",
+    name: "Nusa MagSafe Case & Ring",
+    brand: "NusaTech",
+    category: "accessories",
+    price_idr: 249000,
+    original_price_idr: 299000,
+    stock: 35,
+    short_description: "Shockproof clear magnetic case with aluminum kickstand.",
+    description:
+      "Anti-yellowing clear polycarbonate case with strong N52 magnets and a flat-folding desk stand.",
+    specs: {
+      material: "TPU + Polycarbonate",
+      compatibility: "iPhone 13 / 15 / Galaxy A55",
+    },
+    colors: [
+      { name: "Crystal Clear", hex: "#E5E7EB" },
+      { name: "Smoked Ink", hex: "#1F2937" },
+    ],
+    storages: ["Universal"],
+    image_url:
+      "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80",
+    gallery_urls: [
+      "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?auto=format&fit=crop&w=800&q=80",
+    ],
+    is_featured: false,
+    is_active: true,
+    created_at: "2026-01-14T00:00:00.000Z",
   },
 ];
 
-export async function getActiveProducts(): Promise<Product[]> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("is_featured", { ascending: false })
-      .order("created_at", { ascending: true });
+const fetchCachedProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) return FALLBACK_PRODUCTS;
 
-    if (error || !data || data.length === 0) {
+    try {
+      const supabase = createPublicClient(url, key, {
+        auth: { persistSession: false },
+      });
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("is_featured", { ascending: false })
+        .order("created_at", { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        return FALLBACK_PRODUCTS;
+      }
+
+      // Merge any new fallback items not yet seeded in DB so catalog stays rich
+      const dbSlugs = new Set(data.map((d: Product) => d.slug));
+      const extras = FALLBACK_PRODUCTS.filter((f) => !dbSlugs.has(f.slug));
+      return [...(data as Product[]), ...extras];
+    } catch {
       return FALLBACK_PRODUCTS;
     }
-    return data as Product[];
-  } catch {
-    return FALLBACK_PRODUCTS;
-  }
+  },
+  ["active-products-v2"],
+  { revalidate: 60, tags: ["products"] }
+);
+
+export async function getActiveProducts(): Promise<Product[]> {
+  return fetchCachedProducts();
 }

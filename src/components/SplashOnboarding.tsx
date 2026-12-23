@@ -36,7 +36,7 @@ export function SplashOnboarding() {
       setPhase("splash");
       const timer = setTimeout(() => {
         setPhase((prev) => (prev === "splash" ? "onboarding" : prev));
-      }, 1500);
+      }, 650);
       return () => clearTimeout(timer);
     }
   }, []);
