@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, XCircle, ArrowLeft, Loader2, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Clock, XCircle, ArrowLeft, Loader2, Star, Printer, RotateCcw } from "lucide-react";
 import type { Order, OrderItem, OrderStatus } from "@/types/database";
 import { formatIDR } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { cancelOrderAction, submitReviewAction } from "@/app/actions/orders";
+import { submitReturnRequestAction } from "@/app/actions/extras";
+import { useStore } from "@/lib/store";
 
 const STEPS: { key: OrderStatus; label: string; desc: string }[] = [
   { key: "pending", label: "Order Placed", desc: "Waiting for shop confirmation" },
@@ -25,7 +28,12 @@ export function OrderTrackingClient({
   items: OrderItem[];
   reviewedProductIds: string[];
 }) {
+  const router = useRouter();
+  const { addToCart } = useStore();
   const [order, setOrder] = useState<Order>(initialOrder);
+  const [returnReason, setReturnReason] = useState("Defective or damaged");
+  const [returnDetails, setReturnDetails] = useState("");
+  const [returnSent, setReturnSent] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
@@ -125,15 +133,49 @@ export function OrderTrackingClient({
           </p>
         </div>
 
-        {order.status === "pending" && !confirmCancel && (
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/orders/${order.id}/invoice`}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-4 text-sm font-semibold text-[var(--nusa-ink)] hover:bg-[var(--nusa-soft)]"
+          >
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Invoice
+          </Link>
           <button
             type="button"
-            onClick={() => setConfirmCancel(true)}
-            className="min-h-[48px] rounded-xl border border-red-300 bg-white px-5 text-sm font-semibold text-red-700 hover:bg-red-50"
+            onClick={() => {
+              items.forEach((item) => {
+                addToCart(
+                  {
+                    productId: item.product_id,
+                    slug: "",
+                    name: item.product_name,
+                    price_idr: item.unit_price_idr,
+                    image_url: "/nusatech-orange-icon.png",
+                    selectedColor: item.selected_color || "Standard",
+                    selectedStorage: item.selected_storage || "Standard",
+                    maxStock: 99,
+                  },
+                  item.quantity
+                );
+              });
+              router.push("/cart");
+            }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--nusa-soft)] px-4 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:bg-[#ffe5d0]"
           >
-            Cancel Order
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Reorder
           </button>
-        )}
+          {order.status === "pending" && !confirmCancel && (
+            <button
+              type="button"
+              onClick={() => setConfirmCancel(true)}
+              className="min-h-[44px] rounded-xl border border-red-300 bg-white px-5 text-sm font-semibold text-red-700 hover:bg-red-50"
+            >
+              Cancel Order
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Confirmation before destructive Cancel */}
@@ -329,6 +371,55 @@ export function OrderTrackingClient({
               );
             })}
           </div>
+        </section>
+      )}
+
+      {/* 14-Day Return Request (only when delivered) */}
+      {order.status === "delivered" && (
+        <section className="mt-6 rounded-2xl border border-[#EAECEF] bg-white p-6">
+          <h2 className="text-lg font-bold text-[var(--nusa-ink)]">Need a return? (14-day window)</h2>
+          {returnSent ? (
+            <p className="mt-2 text-sm font-semibold text-emerald-700">
+              Return request submitted. Our team will review and reply shortly.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              <select
+                value={returnReason}
+                onChange={(e) => setReturnReason(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-[#EAECEF] px-3 text-sm"
+              >
+                <option>Defective or damaged</option>
+                <option>Wrong item or color</option>
+                <option>Changed mind (sealed box)</option>
+              </select>
+              <textarea
+                rows={2}
+                value={returnDetails}
+                onChange={(e) => setReturnDetails(e.target.value)}
+                placeholder="Describe the issue..."
+                className="w-full rounded-xl border border-[#EAECEF] p-3 text-sm"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await submitReturnRequestAction({
+                    orderId: order.id,
+                    reason: returnReason,
+                    details: returnDetails,
+                  });
+                  if (!res.ok) {
+                    setActionMsg(res.error);
+                    return;
+                  }
+                  setReturnSent(true);
+                }}
+                className="min-h-[44px] rounded-xl border border-[#EAECEF] bg-[#F7F8FA] px-4 text-sm font-semibold text-[var(--nusa-ink)] hover:bg-[var(--nusa-soft)]"
+              >
+                Request Return
+              </button>
+            </div>
+          )}
         </section>
       )}
     </div>

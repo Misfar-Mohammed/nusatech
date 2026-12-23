@@ -19,7 +19,10 @@ interface StoreContextValue {
   cartCount: number;
   subtotalIdr: number;
   wishlist: string[];
+  recentlyViewed: string[];
   lastRemoved: CartItem | null;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
   addToCart: (item: Omit<CartItem, "quantity">, qty?: number) => { ok: boolean; reason?: string };
   updateQuantity: (productId: string, color: string, storage: string, quantity: number) => void;
   removeFromCart: (productId: string, color: string, storage: string) => void;
@@ -28,17 +31,21 @@ interface StoreContextValue {
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
+  recordViewed: (productId: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const CART_KEY = "nusatech_cart_v1";
 const WISHLIST_KEY = "nusatech_wishlist_v1";
+const RECENT_KEY = "nusatech_recent_v1";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [lastRemoved, setLastRemoved] = useState<CartItem | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -47,6 +54,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (rawCart) setCart(JSON.parse(rawCart));
       const rawWish = localStorage.getItem(WISHLIST_KEY);
       if (rawWish) setWishlist(JSON.parse(rawWish));
+      const rawRecent = localStorage.getItem(RECENT_KEY);
+      if (rawRecent) setRecentlyViewed(JSON.parse(rawRecent));
     } catch {
       // ignore invalid storage
     }
@@ -62,6 +71,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
   }, [wishlist, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recentlyViewed));
+  }, [recentlyViewed, hydrated]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((curr) => (curr === msg ? null : curr));
+    }, 2400);
+  }, []);
 
   const addToCart = useCallback(
     (item: Omit<CartItem, "quantity">, qty = 1): { ok: boolean; reason?: string } => {
@@ -90,9 +111,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const safeQty = Math.min(qty, item.maxStock);
         return [...prev, { ...item, quantity: safeQty }];
       });
+      if (result.ok) {
+        showToast(`${item.name} added to cart`);
+      }
       return result;
     },
-    []
+    [showToast]
   );
 
   const updateQuantity = useCallback(
@@ -154,16 +178,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const clearLastRemoved = useCallback(() => setLastRemoved(null), []);
   const clearCart = useCallback(() => setCart([]), []);
 
-  const toggleWishlist = useCallback((productId: string) => {
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  }, []);
+  const toggleWishlist = useCallback(
+    (productId: string) => {
+      setWishlist((prev) => {
+        const removing = prev.includes(productId);
+        showToast(removing ? "Removed from wishlist" : "Saved to wishlist");
+        return removing ? prev.filter((id) => id !== productId) : [...prev, productId];
+      });
+    },
+    [showToast]
+  );
 
   const isWishlisted = useCallback(
     (productId: string) => wishlist.includes(productId),
     [wishlist]
   );
+
+  const recordViewed = useCallback((productId: string) => {
+    setRecentlyViewed((prev) => [productId, ...prev.filter((id) => id !== productId)].slice(0, 6));
+  }, []);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotalIdr = cart.reduce((sum, item) => sum + item.price_idr * item.quantity, 0);
@@ -175,7 +208,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cartCount,
         subtotalIdr,
         wishlist,
+        recentlyViewed,
         lastRemoved,
+        toastMessage,
+        showToast,
         addToCart,
         updateQuantity,
         removeFromCart,
@@ -184,9 +220,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         toggleWishlist,
         isWishlisted,
+        recordViewed,
       }}
     >
       {children}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#14171F] px-4 py-2.5 text-sm font-semibold text-white shadow-lg md:bottom-6"
+        >
+          {toastMessage}
+        </div>
+      )}
     </StoreContext.Provider>
   );
 }

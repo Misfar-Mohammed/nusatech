@@ -3,29 +3,58 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Truck, Banknote, Building2 } from "lucide-react";
+import { Loader2, Truck, Banknote, Building2, Store, Tag, Bookmark } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatIDR } from "@/lib/format";
 import { placeOrderAction } from "@/app/actions/orders";
+import { validateCouponAction, saveAddressAction } from "@/app/actions/extras";
+import type { SavedAddress } from "@/types/database";
+
+const PICKUP_BRANCHES = [
+  "Jakarta Selatan — Sudirman Showroom",
+  "Bandung — Dago Tech Hub",
+  "Surabaya — Tunjungan Plaza Point",
+];
 
 interface CheckoutClientProps {
   initialName: string;
   initialPhone: string;
+  savedAddresses: SavedAddress[];
 }
 
-export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProps) {
+export function CheckoutClient({
+  initialName,
+  initialPhone,
+  savedAddresses: initAddresses,
+}: CheckoutClientProps) {
   const router = useRouter();
-  const { cart, subtotalIdr, clearCart } = useStore();
+  const { cart, subtotalIdr, clearCart, showToast } = useStore();
 
+  const [addresses, setAddresses] = useState<SavedAddress[]>(initAddresses);
   const [customerName, setCustomerName] = useState(initialName);
   const [customerPhone, setCustomerPhone] = useState(initialPhone);
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express">("standard");
+  const [deliveryAddress, setDeliveryAddress] = useState(
+    initAddresses[0]?.address_line || ""
+  );
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
+
+  const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express" | "pickup">(
+    "standard"
+  );
+  const [pickupBranch, setPickupBranch] = useState(PICKUP_BRANCHES[0]);
+  const [pickupSlot, setPickupSlot] = useState("Tomorrow, 13:00 – 16:00 WIB");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "bank_transfer">("cod");
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountIdr: number } | null>(
+    null
+  );
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // One idempotency key per checkout session prevents duplicate orders on double-click
   const idempotencyKeyRef = useRef<string>(
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -33,7 +62,8 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
   );
 
   const deliveryFee = deliveryMethod === "express" ? 35000 : 0;
-  const totalIdr = subtotalIdr + deliveryFee;
+  const discountIdr = appliedCoupon?.discountIdr ?? 0;
+  const totalIdr = Math.max(0, subtotalIdr - discountIdr + deliveryFee);
 
   if (cart.length === 0) {
     return (
@@ -52,19 +82,48 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
     );
   }
 
+  const handleApplyCoupon = async () => {
+    setCheckingCoupon(true);
+    setCouponMsg(null);
+    const res = await validateCouponAction(couponInput, subtotalIdr);
+    setCheckingCoupon(false);
+    if (!res.ok) {
+      setAppliedCoupon(null);
+      setCouponMsg(res.error);
+      return;
+    }
+    setAppliedCoupon({ code: res.code, discountIdr: res.discountIdr });
+    setCouponMsg(`Applied ${res.code} (-${formatIDR(res.discountIdr)})`);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setErrorMsg(null);
     setSubmitting(true);
 
+    if (saveNewAddress && deliveryMethod !== "pickup" && deliveryAddress.trim().length >= 10) {
+      await saveAddressAction({
+        label: "Saved",
+        recipientName: customerName,
+        phone: customerPhone,
+        addressLine: deliveryAddress,
+      });
+    }
+
+    const effectiveAddress =
+      deliveryMethod === "pickup" ? `Showroom Pickup: ${pickupBranch}` : deliveryAddress;
+
     const res = await placeOrderAction({
       customerName,
       customerPhone,
-      deliveryAddress,
+      deliveryAddress: effectiveAddress,
       deliveryMethod,
       paymentMethod,
       idempotencyKey: idempotencyKeyRef.current,
+      couponCode: appliedCoupon?.code,
+      pickupBranch: deliveryMethod === "pickup" ? pickupBranch : undefined,
+      pickupSlot: deliveryMethod === "pickup" ? pickupSlot : undefined,
       items: cart.map((c) => ({
         product_id: c.productId,
         selected_color: c.selectedColor,
@@ -99,8 +158,30 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
       <form onSubmit={handleSubmit} className="mt-6 grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           {/* Delivery Details */}
-          <section className="rounded-2xl border border-[var(--nusa-border)] bg-white p-6">
-            <h2 className="text-lg font-bold text-[var(--nusa-ink)]">1. Delivery details</h2>
+          <section className="rounded-2xl border border-[#EAECEF] bg-white p-6">
+            <h2 className="text-lg font-bold text-[var(--nusa-ink)]">1. Contact &amp; address</h2>
+
+            {addresses.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {addresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => {
+                      setCustomerName(addr.recipient_name);
+                      setCustomerPhone(addr.phone);
+                      setDeliveryAddress(addr.address_line);
+                      showToast(`Loaded "${addr.label}" address`);
+                    }}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-[var(--nusa-soft)] px-3 text-xs font-semibold text-[var(--nusa-ink)] hover:border-[var(--nusa-orange)]"
+                  >
+                    <Bookmark className="h-3.5 w-3.5 text-[var(--nusa-orange-dark)]" aria-hidden="true" />
+                    {addr.label}: {addr.recipient_name}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="mt-4 space-y-4">
               <div>
                 <label htmlFor="co-name" className="block text-sm font-semibold text-[var(--nusa-ink)]">
@@ -112,7 +193,7 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Budi Santoso"
-                  className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] px-4 text-base"
+                  className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#EAECEF] px-4 text-base"
                 />
               </div>
               <div>
@@ -126,35 +207,47 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="0812 3456 7890"
-                  className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--nusa-border)] px-4 text-base"
+                  className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#EAECEF] px-4 text-base"
                 />
               </div>
-              <div>
-                <label htmlFor="co-address" className="block text-sm font-semibold text-[var(--nusa-ink)]">
-                  Full address (Street, District, City, Postal Code)
-                </label>
-                <textarea
-                  id="co-address"
-                  required
-                  rows={3}
-                  value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Jl. Sudirman No. 12, Jakarta Selatan 12190"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--nusa-border)] p-3.5 text-base"
-                />
-              </div>
+
+              {deliveryMethod !== "pickup" && (
+                <div>
+                  <label htmlFor="co-address" className="block text-sm font-semibold text-[var(--nusa-ink)]">
+                    Full address (Street, District, City, Postal Code)
+                  </label>
+                  <textarea
+                    id="co-address"
+                    required
+                    rows={3}
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Jl. Sudirman No. 12, Jakarta Selatan 12190"
+                    className="mt-1.5 w-full rounded-xl border border-[#EAECEF] p-3.5 text-base"
+                  />
+                  <label className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--nusa-muted)]">
+                    <input
+                      type="checkbox"
+                      checked={saveNewAddress}
+                      onChange={(e) => setSaveNewAddress(e.target.checked)}
+                      className="accent-[var(--nusa-orange)]"
+                    />
+                    Save this address for future orders
+                  </label>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* Delivery Option */}
-          <section className="rounded-2xl border border-[var(--nusa-border)] bg-white p-6">
-            <h2 className="text-lg font-bold text-[var(--nusa-ink)]">2. Delivery option</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {/* Delivery / Pickup Option */}
+          <section className="rounded-2xl border border-[#EAECEF] bg-white p-6">
+            <h2 className="text-lg font-bold text-[var(--nusa-ink)]">2. Delivery or pickup</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <label
-                className={`flex min-h-[72px] cursor-pointer items-start gap-3 rounded-xl border p-4 ${
+                className={`flex min-h-[72px] cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 ${
                   deliveryMethod === "standard"
                     ? "border-[var(--nusa-orange)] bg-[var(--nusa-soft)]"
-                    : "border-[var(--nusa-border)]"
+                    : "border-[#EAECEF]"
                 }`}
               >
                 <input
@@ -165,16 +258,16 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                   className="mt-1 accent-[var(--nusa-orange)]"
                 />
                 <div>
-                  <div className="font-bold text-[var(--nusa-ink)]">Standard (2–4 days)</div>
-                  <div className="text-sm font-semibold text-emerald-700">Free</div>
+                  <div className="text-sm font-bold text-[var(--nusa-ink)]">Standard</div>
+                  <div className="text-xs text-[var(--nusa-muted)]">2–4 days · Free</div>
                 </div>
               </label>
 
               <label
-                className={`flex min-h-[72px] cursor-pointer items-start gap-3 rounded-xl border p-4 ${
+                className={`flex min-h-[72px] cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 ${
                   deliveryMethod === "express"
                     ? "border-[var(--nusa-orange)] bg-[var(--nusa-soft)]"
-                    : "border-[var(--nusa-border)]"
+                    : "border-[#EAECEF]"
                 }`}
               >
                 <input
@@ -185,22 +278,76 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                   className="mt-1 accent-[var(--nusa-orange)]"
                 />
                 <div>
-                  <div className="font-bold text-[var(--nusa-ink)]">Express (Next day)</div>
-                  <div className="text-sm font-semibold text-[var(--nusa-ink)]">{formatIDR(35000)}</div>
+                  <div className="text-sm font-bold text-[var(--nusa-ink)]">Express</div>
+                  <div className="text-xs text-[var(--nusa-muted)]">Next day · {formatIDR(35000)}</div>
+                </div>
+              </label>
+
+              <label
+                className={`flex min-h-[72px] cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 ${
+                  deliveryMethod === "pickup"
+                    ? "border-[var(--nusa-orange)] bg-[var(--nusa-soft)]"
+                    : "border-[#EAECEF]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  checked={deliveryMethod === "pickup"}
+                  onChange={() => setDeliveryMethod("pickup")}
+                  className="mt-1 accent-[var(--nusa-orange)]"
+                />
+                <div>
+                  <div className="flex items-center gap-1 text-sm font-bold text-[var(--nusa-ink)]">
+                    <Store className="h-3.5 w-3.5 text-[var(--nusa-orange-dark)]" aria-hidden="true" />
+                    Pickup
+                  </div>
+                  <div className="text-xs text-emerald-700 font-semibold">Showroom · Free</div>
                 </div>
               </label>
             </div>
+
+            {deliveryMethod === "pickup" && (
+              <div className="mt-4 grid gap-3 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="pk-branch" className="block text-xs font-semibold">Branch</label>
+                  <select
+                    id="pk-branch"
+                    value={pickupBranch}
+                    onChange={(e) => setPickupBranch(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-white px-3 text-sm"
+                  >
+                    {PICKUP_BRANCHES.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="pk-slot" className="block text-xs font-semibold">Pickup time</label>
+                  <select
+                    id="pk-slot"
+                    value={pickupSlot}
+                    onChange={(e) => setPickupSlot(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#EAECEF] bg-white px-3 text-sm"
+                  >
+                    <option>Today, 16:00 – 19:00 WIB</option>
+                    <option>Tomorrow, 10:00 – 13:00 WIB</option>
+                    <option>Tomorrow, 13:00 – 16:00 WIB</option>
+                  </select>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Payment Method */}
-          <section className="rounded-2xl border border-[var(--nusa-border)] bg-white p-6">
+          <section className="rounded-2xl border border-[#EAECEF] bg-white p-6">
             <h2 className="text-lg font-bold text-[var(--nusa-ink)]">3. Payment method</h2>
             <div className="mt-4 space-y-3">
               <label
                 className={`flex min-h-[68px] cursor-pointer items-center gap-3 rounded-xl border p-4 ${
                   paymentMethod === "cod"
                     ? "border-[var(--nusa-orange)] bg-[var(--nusa-soft)]"
-                    : "border-[var(--nusa-border)]"
+                    : "border-[#EAECEF]"
                 }`}
               >
                 <input
@@ -221,7 +368,7 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                 className={`flex min-h-[68px] cursor-pointer items-center gap-3 rounded-xl border p-4 ${
                   paymentMethod === "bank_transfer"
                     ? "border-[var(--nusa-orange)] bg-[var(--nusa-soft)]"
-                    : "border-[var(--nusa-border)]"
+                    : "border-[#EAECEF]"
                 }`}
               >
                 <input
@@ -243,11 +390,11 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
           </section>
         </div>
 
-        {/* Summary & Place Order */}
+        {/* Summary, Coupon & Place Order */}
         <div className="lg:col-span-5">
-          <div className="sticky top-24 rounded-2xl border border-[var(--nusa-border)] bg-[var(--nusa-soft)] p-6">
+          <div className="sticky top-24 rounded-2xl border border-[#EAECEF] bg-white p-6 shadow-xs">
             <h2 className="text-xl font-bold text-[var(--nusa-ink)]">Order summary</h2>
-            <ul className="mt-4 divide-y divide-[var(--nusa-border)] text-sm">
+            <ul className="mt-4 divide-y divide-[#EAECEF] text-sm">
               {cart.map((item) => (
                 <li
                   key={`${item.productId}-${item.selectedColor}-${item.selectedStorage}`}
@@ -268,11 +415,47 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
               ))}
             </ul>
 
-            <dl className="mt-4 space-y-2 border-t border-[var(--nusa-border)] pt-4 text-sm">
+            {/* Promo Coupon */}
+            <div className="mt-4 border-t border-[#EAECEF] pt-4">
+              <label htmlFor="co-coupon" className="flex items-center gap-1.5 text-xs font-semibold text-[var(--nusa-ink)]">
+                <Tag className="h-3.5 w-3.5 text-[var(--nusa-orange-dark)]" aria-hidden="true" />
+                Coupon code (try MAHASISWA10)
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  id="co-coupon"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="Enter code"
+                  className="min-h-[44px] flex-1 rounded-xl border border-[#EAECEF] px-3 text-sm uppercase"
+                />
+                <button
+                  type="button"
+                  disabled={checkingCoupon}
+                  onClick={handleApplyCoupon}
+                  className="min-h-[44px] rounded-xl bg-[#14171F] px-4 text-xs font-semibold text-white hover:bg-black"
+                >
+                  {checkingCoupon ? "..." : "Apply"}
+                </button>
+              </div>
+              {couponMsg && (
+                <p className={`mt-1.5 text-xs font-semibold ${appliedCoupon ? "text-emerald-700" : "text-red-600"}`}>
+                  {couponMsg}
+                </p>
+              )}
+            </div>
+
+            <dl className="mt-4 space-y-2 border-t border-[#EAECEF] pt-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-[var(--nusa-muted)]">Subtotal</dt>
                 <dd className="font-semibold">{formatIDR(subtotalIdr)}</dd>
               </div>
+              {discountIdr > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Discount ({appliedCoupon?.code})</dt>
+                  <dd className="font-semibold">-{formatIDR(discountIdr)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="flex items-center gap-1.5 text-[var(--nusa-muted)]">
                   <Truck className="h-4 w-4" aria-hidden="true" /> Delivery
@@ -281,7 +464,7 @@ export function CheckoutClient({ initialName, initialPhone }: CheckoutClientProp
                   {deliveryFee === 0 ? "Free" : formatIDR(deliveryFee)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[var(--nusa-border)] pt-3 text-lg font-bold text-[var(--nusa-ink)]">
+              <div className="flex justify-between border-t border-[#EAECEF] pt-3 text-lg font-bold text-[var(--nusa-ink)]">
                 <dt>Total</dt>
                 <dd>{formatIDR(totalIdr)}</dd>
               </div>

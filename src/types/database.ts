@@ -51,7 +51,7 @@ export interface Order {
   customer_name: string;
   customer_phone: string;
   delivery_address: string;
-  delivery_method: "standard" | "express";
+  delivery_method: "standard" | "express" | "pickup";
   payment_method: "cod" | "bank_transfer";
   subtotal_idr: number;
   discount_idr: number;
@@ -59,8 +59,42 @@ export interface Order {
   total_idr: number;
   status: OrderStatus;
   rejection_reason: string | null;
+  coupon_code?: string | null;
+  pickup_branch?: string | null;
+  pickup_slot?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  min_order_idr: number;
+  max_uses: number | null;
+  used_count: number;
+  is_active: boolean;
+}
+
+export interface SavedAddress {
+  id: string;
+  user_id: string;
+  label: string;
+  recipient_name: string;
+  phone: string;
+  address_line: string;
+  is_default: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  user_id: string;
+  title: string;
+  body: string;
+  link: string;
+  is_read: boolean;
+  created_at: string;
 }
 
 export interface OrderItem {

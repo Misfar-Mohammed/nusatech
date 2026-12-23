@@ -30,3 +30,9 @@ This document maps the Human-Computer Interaction (HCI) principles applied in Nu
 - **Keyboard & Focus:** Skip-to-content link in `src/app/layout.tsx`, semantic `<main>`, `<nav>`, `<label>`, and `:focus-visible` 3px orange outline in `src/app/globals.css`.
 - **Reduced Motion:** `prefers-reduced-motion` media query in `src/app/globals.css` and `useReducedMotion()` in Motion components.
 - **Tested viewports & build:** Verified TypeScript (`tsc --noEmit`) and production build (`npm run build`), plus responsive layouts at `360px` (mobile bottom nav), `768px` (tablet), and `1440px` (desktop).
+
+## 5. Extra Functions (Section 13)
+- **Recognition & Efficiency:** Live search suggestions (`src/components/Navbar.tsx`), recently viewed phones (`src/components/RecentlyViewedStrip.tsx`), quick-add `+` buttons (`src/components/QuickAddButton.tsx`), and one-click Reorder (`src/components/OrderTrackingClient.tsx`).
+- **Localization:** English & Bahasa Indonesia toggle (`src/lib/i18n.tsx`) persisted in `localStorage`.
+- **Transparency & Post-Purchase:** Server-validated coupons, saved addresses, showroom pickup (`src/components/CheckoutClient.tsx`), printable invoices (`src/app/orders/[id]/invoice/page.tsx`), realtime in-app notifications (`src/components/NotificationBell.tsx`), 14-day returns, warranty lookup (`src/app/warranty/page.tsx`), trade-in estimator (`src/app/trade-in/page.tsx`), product alerts, and support messaging (`src/app/support/page.tsx`).
+- **Admin Governance:** Sales charts & best-sellers, coupon/featured-phone management, CSV order export, and an immutable activity log (`src/components/AdminDashboardClient.tsx`).

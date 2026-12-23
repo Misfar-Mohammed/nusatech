@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/types/database";
@@ -14,12 +14,31 @@ async function requireAdmin() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, email")
     .eq("id", user.id)
     .maybeSingle();
 
   if (profile?.role !== "admin") throw new Error("Admin access required");
-  return supabase;
+  return { supabase, adminId: user.id, adminEmail: user.email ?? profile?.email ?? "" };
+}
+
+async function logActivity(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  adminId: string,
+  adminEmail: string,
+  action: string,
+  targetType: string,
+  targetId: string,
+  details: Record<string, unknown> = {}
+) {
+  await supabase.from("admin_activity_logs").insert({
+    admin_id: adminId,
+    admin_email: adminEmail,
+    action,
+    target_type: targetType,
+    target_id: targetId,
+    details,
+  });
 }
 
 export async function adminUpdateOrderStatusAction(
@@ -28,7 +47,7 @@ export async function adminUpdateOrderStatusAction(
   reason?: string
 ) {
   try {
-    const supabase = await requireAdmin();
+    const { supabase, adminId, adminEmail } = await requireAdmin();
     const { data, error } = await supabase.rpc("admin_update_order_status", {
       p_order_id: orderId,
       p_new_status: newStatus,
@@ -36,6 +55,11 @@ export async function adminUpdateOrderStatusAction(
     });
     if (error) return { ok: false as const, error: error.message };
 
+    await logActivity(supabase, adminId, adminEmail, `order_${newStatus}`, "order", orderId, {
+      reason: reason ?? null,
+    });
+
+    revalidateTag("products", "max");
     revalidatePath("/admin");
     revalidatePath("/orders");
     revalidatePath(`/orders/${orderId}`);
@@ -50,21 +74,31 @@ export async function adminUpdateProductStockAction(
   productId: string,
   stock: number,
   priceIdr: number,
-  isActive: boolean
+  isActive: boolean,
+  isFeatured: boolean
 ) {
   try {
-    const supabase = await requireAdmin();
+    const { supabase, adminId, adminEmail } = await requireAdmin();
     const { error } = await supabase
       .from("products")
       .update({
         stock: Math.max(0, Math.floor(stock)),
         price_idr: Math.max(0, Math.floor(priceIdr)),
         is_active: isActive,
+        is_featured: isFeatured,
       })
       .eq("id", productId);
 
     if (error) return { ok: false as const, error: error.message };
 
+    await logActivity(supabase, adminId, adminEmail, "product_updated", "product", productId, {
+      stock,
+      priceIdr,
+      isActive,
+      isFeatured,
+    });
+
+    revalidateTag("products", "max");
     revalidatePath("/admin");
     revalidatePath("/shop");
     revalidatePath("/");
@@ -91,7 +125,7 @@ export async function adminCreateProductAction(input: z.infer<typeof createProdu
   }
 
   try {
-    const supabase = await requireAdmin();
+    const { supabase, adminId, adminEmail } = await requireAdmin();
     const slug =
       parsed.data.name
         .toLowerCase()
@@ -122,6 +156,11 @@ export async function adminCreateProductAction(input: z.infer<typeof createProdu
 
     if (error) return { ok: false as const, error: error.message };
 
+    await logActivity(supabase, adminId, adminEmail, "product_created", "product", data.id, {
+      name: data.name,
+    });
+
+    revalidateTag("products", "max");
     revalidatePath("/admin");
     revalidatePath("/shop");
     revalidatePath("/");
@@ -137,10 +176,110 @@ export async function adminUpdateRequestStatusAction(
   status: string
 ) {
   try {
-    const supabase = await requireAdmin();
+    const { supabase, adminId, adminEmail } = await requireAdmin();
     const { error } = await supabase.from(table).update({ status }).eq("id", id);
     if (error) return { ok: false as const, error: error.message };
 
+    await logActivity(supabase, adminId, adminEmail, `${table}_${status}`, table, id);
+    revalidatePath("/admin");
+    return { ok: true as const };
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "Failed" };
+  }
+}
+
+export async function adminCreateCouponAction(input: {
+  code: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  minOrderIdr: number;
+}) {
+  try {
+    const { supabase, adminId, adminEmail } = await requireAdmin();
+    const { data, error } = await supabase
+      .from("coupons")
+      .insert({
+        code: input.code.trim().toUpperCase(),
+        discount_type: input.discountType,
+        discount_value: input.discountValue,
+        min_order_idr: input.minOrderIdr,
+        is_active: true,
+      })
+      .select()
+      .single();
+
+    if (error) return { ok: false as const, error: error.message };
+    await logActivity(supabase, adminId, adminEmail, "coupon_created", "coupon", data.id, {
+      code: data.code,
+    });
+    revalidatePath("/admin");
+    return { ok: true as const, coupon: data };
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "Failed" };
+  }
+}
+
+export async function adminToggleCouponAction(id: string, isActive: boolean) {
+  try {
+    const { supabase, adminId, adminEmail } = await requireAdmin();
+    const { error } = await supabase.from("coupons").update({ is_active: isActive }).eq("id", id);
+    if (error) return { ok: false as const, error: error.message };
+    await logActivity(supabase, adminId, adminEmail, "coupon_toggled", "coupon", id, { isActive });
+    revalidatePath("/admin");
+    return { ok: true as const };
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "Failed" };
+  }
+}
+
+export async function adminReplySupportAction(id: string, reply: string) {
+  try {
+    const { supabase, adminId, adminEmail } = await requireAdmin();
+    const { error } = await supabase
+      .from("support_messages")
+      .update({ admin_reply: reply.trim(), status: "replied", updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) return { ok: false as const, error: error.message };
+    await logActivity(supabase, adminId, adminEmail, "support_replied", "support_message", id);
+    revalidatePath("/admin");
+    revalidatePath("/support");
+    return { ok: true as const };
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "Failed" };
+  }
+}
+
+export async function adminUpdateReturnAction(id: string, status: "approved" | "rejected" | "completed") {
+  try {
+    const { supabase, adminId, adminEmail } = await requireAdmin();
+    const { error } = await supabase.from("return_requests").update({ status }).eq("id", id);
+    if (error) return { ok: false as const, error: error.message };
+    await logActivity(supabase, adminId, adminEmail, `return_${status}`, "return_request", id);
+    revalidatePath("/admin");
+    return { ok: true as const };
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "Failed" };
+  }
+}
+
+export async function adminConfirmTradeInAction(
+  id: string,
+  status: "confirmed" | "rejected",
+  confirmedValueIdr?: number
+) {
+  try {
+    const { supabase, adminId, adminEmail } = await requireAdmin();
+    const { error } = await supabase
+      .from("trade_in_requests")
+      .update({
+        status,
+        confirmed_value_idr: confirmedValueIdr ?? null,
+      })
+      .eq("id", id);
+    if (error) return { ok: false as const, error: error.message };
+    await logActivity(supabase, adminId, adminEmail, `trade_in_${status}`, "trade_in", id, {
+      confirmedValueIdr,
+    });
     revalidatePath("/admin");
     return { ok: true as const };
   } catch (err) {

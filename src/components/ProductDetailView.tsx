@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -14,10 +14,12 @@ import {
   Star,
   ArrowLeft,
   RefreshCw,
+  Bell,
 } from "lucide-react";
 import type { Product, Review } from "@/types/database";
 import { formatIDR } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { subscribeProductAlertAction } from "@/app/actions/extras";
 
 interface ProductDetailViewProps {
   product: Product;
@@ -26,7 +28,11 @@ interface ProductDetailViewProps {
 
 export function ProductDetailView({ product, reviews }: ProductDetailViewProps) {
   const shouldReduceMotion = useReducedMotion();
-  const { addToCart, isWishlisted, toggleWishlist } = useStore();
+  const { addToCart, isWishlisted, toggleWishlist, recordViewed, showToast } = useStore();
+
+  useEffect(() => {
+    recordViewed(product.id);
+  }, [product.id, recordViewed]);
 
   const colors = product.colors?.length ? product.colors : [{ name: "Default", hex: "#14171F" }];
   const storages = product.storages?.length ? product.storages : ["Standard"];
@@ -285,15 +291,37 @@ export function ProductDetailView({ product, reviews }: ProductDetailViewProps) 
             </Link>
           </div>
 
-          {product.category === "phones" && (
-            <Link
-              href={`/compare?p1=${product.slug}`}
-              className="mt-3 inline-flex min-h-[48px] items-center gap-2 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {product.category === "phones" && (
+              <Link
+                href={`/compare?p1=${product.slug}`}
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--nusa-orange-dark)] hover:underline"
+              >
+                <GitCompare className="h-4 w-4" aria-hidden="true" />
+                Compare with another phone
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await subscribeProductAlertAction(
+                  product.id,
+                  product.stock === 0 ? "back_in_stock" : "price_drop"
+                );
+                showToast(
+                  res.ok
+                    ? product.stock === 0
+                      ? "Back-in-stock alert saved!"
+                      : "Price-drop alert saved!"
+                    : res.error
+                );
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 text-xs font-semibold text-[var(--nusa-ink)] hover:bg-[var(--nusa-soft)]"
             >
-              <GitCompare className="h-4 w-4" aria-hidden="true" />
-              Compare with another phone
-            </Link>
-          )}
+              <Bell className="h-3.5 w-3.5 text-[var(--nusa-orange-dark)]" aria-hidden="true" />
+              {product.stock === 0 ? "Notify when back in stock" : "Price-drop alert"}
+            </button>
+          </div>
 
           {/* Trust Badges */}
           <div className="mt-7 grid grid-cols-3 gap-3 rounded-2xl border border-[var(--nusa-border)] bg-[var(--nusa-soft)] p-4 text-center text-xs font-medium text-[var(--nusa-ink)]">
@@ -345,6 +373,24 @@ export function ProductDetailView({ product, reviews }: ProductDetailViewProps) 
           </div>
         )}
       </section>
+
+      {/* Sticky Mobile Action Bar */}
+      <div className="fixed inset-x-0 bottom-14 z-30 flex items-center justify-between gap-3 border-t border-[#EAECEF] bg-white px-4 py-2.5 shadow-lg md:hidden">
+        <div>
+          <div className="text-xs text-[var(--nusa-muted)]">{product.name}</div>
+          <div className="text-base font-bold text-[var(--nusa-ink)]">
+            {formatIDR(product.price_idr)}
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={product.stock <= 0 || buttonState === "adding"}
+          onClick={handleAdd}
+          className="min-h-[44px] rounded-xl bg-[var(--nusa-orange-dark)] px-5 text-sm font-semibold text-white disabled:bg-gray-300"
+        >
+          {buttonState === "added" ? "Added" : product.stock > 0 ? "Add to Cart" : "Out of Stock"}
+        </button>
+      </div>
     </div>
   );
 }

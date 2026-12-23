@@ -6,7 +6,9 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
 import { SplashOnboarding } from "@/components/SplashOnboarding";
 import { StoreProvider } from "@/lib/store";
+import { LanguageProvider } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { getActiveProducts } from "@/lib/catalog";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -31,8 +33,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let userId: string | null = null;
   let userEmail: string | null = null;
   let isAdmin = false;
+
+  const [products] = await Promise.all([getActiveProducts()]);
 
   try {
     const supabase = await createClient();
@@ -40,6 +45,7 @@ export default async function RootLayout({
       data: { user },
     } = await supabase.auth.getUser();
     if (user) {
+      userId = user.id;
       userEmail = user.email ?? null;
       const { data: profile } = await supabase
         .from("profiles")
@@ -57,22 +63,29 @@ export default async function RootLayout({
       lang="en"
       className={`${poppins.variable} ${publicSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white text-[var(--nusa-ink)]">
-        <StoreProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--nusa-orange-dark)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
-          >
-            Skip to main content
-          </a>
-          <SplashOnboarding />
-          <Navbar userEmail={userEmail} isAdmin={isAdmin} />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <MobileBottomNav userEmail={userEmail} />
-        </StoreProvider>
+      <body className="flex min-h-full flex-col bg-[#F7F8FA] text-[var(--nusa-ink)]">
+        <LanguageProvider>
+          <StoreProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--nusa-orange-dark)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              Skip to main content
+            </a>
+            <SplashOnboarding />
+            <Navbar
+              userId={userId}
+              userEmail={userEmail}
+              isAdmin={isAdmin}
+              products={products}
+            />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <MobileBottomNav userEmail={userEmail} />
+          </StoreProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

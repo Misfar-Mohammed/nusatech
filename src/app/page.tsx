@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { getActiveProducts } from "@/lib/catalog";
 import { formatIDR, CATEGORY_LABELS } from "@/lib/format";
+import { QuickAddButton } from "@/components/QuickAddButton";
+import { RecentlyViewedStrip } from "@/components/RecentlyViewedStrip";
 
 export default async function HomePage() {
   const products = await getActiveProducts();
@@ -170,15 +172,18 @@ export default async function HomePage() {
                       {item.name}
                     </h3>
                   </div>
-                  <div className="mt-2.5">
-                    <div className="text-sm font-bold text-[var(--nusa-ink)] sm:text-base">
-                      {formatIDR(item.price_idr)}
-                    </div>
-                    {item.original_price_idr && (
-                      <div className="text-xs text-[var(--nusa-muted)] line-through">
-                        {formatIDR(item.original_price_idr)}
+                  <div className="mt-2.5 flex items-end justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-[var(--nusa-ink)] sm:text-base">
+                        {formatIDR(item.price_idr)}
                       </div>
-                    )}
+                      {item.original_price_idr && (
+                        <div className="text-xs text-[var(--nusa-muted)] line-through">
+                          {formatIDR(item.original_price_idr)}
+                        </div>
+                      )}
+                    </div>
+                    <QuickAddButton product={item} />
                   </div>
                 </div>
               </Link>
@@ -290,21 +295,26 @@ export default async function HomePage() {
                     {item.name}
                   </h3>
                 </div>
-                <div className="mt-2.5 flex items-baseline gap-2">
-                  <span className="text-sm font-bold text-[var(--nusa-ink)] sm:text-base">
-                    {formatIDR(item.price_idr)}
-                  </span>
-                  {item.original_price_idr && (
-                    <span className="text-xs text-[var(--nusa-muted)] line-through">
-                      {formatIDR(item.original_price_idr)}
+                <div className="mt-2.5 flex items-end justify-between gap-2">
+                  <div>
+                    <span className="text-sm font-bold text-[var(--nusa-ink)] sm:text-base">
+                      {formatIDR(item.price_idr)}
                     </span>
-                  )}
+                    {item.original_price_idr && (
+                      <span className="ml-1.5 text-xs text-[var(--nusa-muted)] line-through">
+                        {formatIDR(item.original_price_idr)}
+                      </span>
+                    )}
+                  </div>
+                  <QuickAddButton product={item} />
                 </div>
               </div>
             </Link>
           ))}
         </div>
       </section>
+
+      <RecentlyViewedStrip products={products} />
     </div>
   );
 }

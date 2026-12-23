@@ -8,9 +8,12 @@ const placeOrderSchema = z.object({
   customerName: z.string().trim().min(2, "Please enter your full name"),
   customerPhone: z.string().trim().min(8, "Please enter a valid phone number"),
   deliveryAddress: z.string().trim().min(10, "Please enter your full delivery address"),
-  deliveryMethod: z.enum(["standard", "express"]),
+  deliveryMethod: z.enum(["standard", "express", "pickup"]),
   paymentMethod: z.enum(["cod", "bank_transfer"]),
   idempotencyKey: z.string().trim().min(8),
+  couponCode: z.string().trim().optional(),
+  pickupBranch: z.string().trim().optional(),
+  pickupSlot: z.string().trim().optional(),
   items: z
     .array(
       z.object({
@@ -46,6 +49,9 @@ export async function placeOrderAction(input: z.infer<typeof placeOrderSchema>) 
     p_payment_method: parsed.data.paymentMethod,
     p_idempotency_key: parsed.data.idempotencyKey,
     p_items: parsed.data.items,
+    p_coupon_code: parsed.data.couponCode || null,
+    p_pickup_branch: parsed.data.pickupBranch || null,
+    p_pickup_slot: parsed.data.pickupSlot || null,
   });
 
   if (error || !data) {

@@ -61,6 +61,21 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/warranty" className="inline-flex min-h-[36px] items-center hover:text-[var(--nusa-orange-dark)]">
+                Warranty Lookup
+              </Link>
+            </li>
+            <li>
+              <Link href="/trade-in" className="inline-flex min-h-[36px] items-center hover:text-[var(--nusa-orange-dark)]">
+                Phone Trade-In
+              </Link>
+            </li>
+            <li>
+              <Link href="/support" className="inline-flex min-h-[36px] items-center hover:text-[var(--nusa-orange-dark)]">
+                Support Messages
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="inline-flex min-h-[36px] items-center hover:text-[var(--nusa-orange-dark)]">
                 Contact Us
               </Link>
