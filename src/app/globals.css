@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --nusa-orange: #F26A10;
+  --nusa-orange-dark: #C2500A;
+  --nusa-ink: #14171F;
+  --nusa-soft: #FFF3E9;
+  --nusa-white: #FFFFFF;
+  --nusa-border: #E7E2DC;
+  --nusa-muted: #5A5F6D;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--nusa-white);
+  color: var(--nusa-ink);
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  color: var(--nusa-ink);
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nusa-orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
