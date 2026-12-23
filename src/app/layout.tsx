@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
 import { SplashOnboarding } from "@/components/SplashOnboarding";
+import { MotionShell } from "@/components/MotionShell";
 import { StoreProvider } from "@/lib/store";
 import { LanguageProvider } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -79,8 +80,8 @@ export default async function RootLayout({
               isAdmin={isAdmin}
               products={products}
             />
-            <main id="main-content" className="flex-1">
-              {children}
+            <main id="main-content" className="flex-1 flex flex-col">
+              <MotionShell>{children}</MotionShell>
             </main>
             <Footer />
             <MobileBottomNav userEmail={userEmail} />

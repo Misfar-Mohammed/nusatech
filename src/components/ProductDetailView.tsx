@@ -239,13 +239,20 @@ export function ProductDetailView({ product, reviews }: ProductDetailViewProps) 
                     key={st}
                     type="button"
                     onClick={() => setSelectedStorage(st)}
-                    className={`relative min-h-[48px] rounded-xl border px-5 text-sm font-semibold transition-colors ${
+                    className={`relative min-h-[48px] overflow-hidden rounded-xl border px-5 text-sm font-semibold transition-colors ${
                       active
-                        ? "border-[var(--nusa-ink)] bg-[var(--nusa-ink)] text-white"
+                        ? "border-[var(--nusa-ink)] text-white"
                         : "border-[var(--nusa-border)] bg-white text-[var(--nusa-ink)] hover:border-[var(--nusa-ink)]"
                     }`}
                   >
-                    {st}
+                    {active && (
+                      <motion.span
+                        layoutId="storage-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 bg-[var(--nusa-ink)]"
+                      />
+                    )}
+                    <span className="relative z-10">{st}</span>
                   </button>
                 );
               })}

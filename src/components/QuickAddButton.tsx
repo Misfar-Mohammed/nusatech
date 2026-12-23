@@ -1,11 +1,15 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Plus, Check } from "lucide-react";
 import type { Product } from "@/types/database";
 import { useStore } from "@/lib/store";
 
 export function QuickAddButton({ product }: { product: Product }) {
   const { addToCart, showToast } = useStore();
+  const [added, setAdded] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -22,19 +26,31 @@ export function QuickAddButton({ product }: { product: Product }) {
     });
     if (!res.ok && res.reason) {
       showToast(res.reason);
+      return;
     }
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1100);
   };
 
   return (
-    <button
+    <motion.button
       type="button"
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.86 }}
       disabled={product.stock <= 0}
       onClick={handleQuickAdd}
       aria-label={`Quick add ${product.name} to cart`}
       title="Quick add to cart"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--nusa-soft)] text-[var(--nusa-orange-dark)] transition-colors hover:bg-[var(--nusa-orange-dark)] hover:text-white disabled:opacity-40"
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40 ${
+        added
+          ? "bg-emerald-600 text-white"
+          : "bg-[var(--nusa-soft)] text-[var(--nusa-orange-dark)] hover:bg-[var(--nusa-orange-dark)] hover:text-white"
+      }`}
     >
-      <Plus className="h-4 w-4" aria-hidden="true" />
-    </button>
+      {added ? (
+        <Check className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Plus className="h-4 w-4" aria-hidden="true" />
+      )}
+    </motion.button>
   );
 }
